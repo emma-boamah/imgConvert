@@ -20,7 +20,7 @@ FORMAT_MAP = {
     "avif": ("AVIF", "avif"),
     "pdf": ("PDF", "pdf"),
     "svg": ("SVG", "svg"),
-    "heic": ("HEIC", "heic"),
+    "heic": ("HEIF", "heif"),
 }
 
 def process_image(
@@ -134,13 +134,13 @@ def convert_standard_image(
     img, w, h = process_image(file_bytes, target_w, target_h, lock_aspect)
     
     # Handle unsupported HEIC
-    if fmt == "HEIC" and not HEIC_SUPPORTED:
+    if fmt == "HEIF" and not HEIF_SUPPORTED:
         return convert_standard_image(
             file_bytes, "webp", quality, target_w, target_h, lock_aspect, background
         )
     
     # Special handling for HEIC format
-    if fmt == "HEIC":
+    if fmt == "HEIF":
         # HEIC requires RGB mode
         if img.mode != "RGB":
             img = img.convert("RGB")
@@ -162,7 +162,7 @@ def convert_standard_image(
     
     # Prepare save parameters
     save_kwargs = {}
-    if fmt in {"JPEG", "WEBP", "AVIF", "HEIC"} and quality:
+    if fmt in {"JPEG", "WEBP", "AVIF", "HEIF"} and quality:
         save_kwargs["quality"] = max(1, min(100, quality))
     if fmt == "PNG":
         save_kwargs["optimize"] = True
@@ -173,7 +173,7 @@ def convert_standard_image(
         img.save(buffer, format=fmt, **save_kwargs)
         mime = f"image/{ext}" if ext != "jpg" else "image/jpeg"
         # Special MIME type for HEIC
-        if fmt == "HEIC":
+        if fmt == "HEIF":
             mime = "image/heic"
         return buffer.getvalue(), mime, ext, (w, h)
     except Exception as e:
@@ -295,11 +295,11 @@ def check_heic_support():
         # Create test image
         img = Image.new('RGB', (10, 10), color='red')
         buffer = BytesIO()
-        img.save(buffer, format="HEIC")
+        img.save(buffer, format="HEIF")
         return True
     except Exception as e:
         print(f"HEIC support check failed: {str(e)}")
         return False
     
-HEIC_SUPPORTED = check_heic_support()
+HEIF_SUPPORTED = check_heic_support()
 

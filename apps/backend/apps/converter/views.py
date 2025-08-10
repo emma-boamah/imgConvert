@@ -113,7 +113,7 @@ def convert_to_heic(file):
             
             # Convert to HEIC with quality parameter
             buffer = BytesIO()
-            img.save(buffer, format="HEIC", quality=85)  # Explicit format
+            img.save(buffer, format="HEIF", quality=85)  # Explicit format
             
             # Prepare response
             base = slugify(file.name.rsplit(".", 1)[0]) or "converted"
@@ -164,7 +164,7 @@ def test_heic_support(request):
         img = Image.new('RGB', (100, 100), color='red')
         buffer = BytesIO()
         try:
-            img.save(buffer, format="HEIC")
+            img.save(buffer, format="HEIF")
             conversion_works = True
         except Exception as e:
             conversion_works = False
