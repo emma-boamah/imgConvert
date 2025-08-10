@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}ImgConvert — Online Image Converter{% endblock %}</title>
+  <meta name="description" content="Convert images to JPG, PNG, WEBP, and AVIF with quality and resize controls." />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container row">
+      <a class="brand" href="/">ImgConvert</a>
+      <nav class="nav">
+        <a href="#converter">Converter</a>
+        <a href="#help">Help</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container row">
+      <p>© {{ now|date:"Y" }} ImgConvert. All rights reserved.</p>
+      <nav>
+        <a href="#help">Help</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

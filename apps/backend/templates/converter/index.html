@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Image Converter — ImgConvert{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <span class="pill">Online Image Conversion</span>
+    <h1>Convert images instantly. Simple, fast, and reliable.</h1>
+    <p class="lead">Drag and drop your image, pick an output format, adjust quality or size, then download your file.</p>
+    <a href="#converter" class="btn btn-primary">Convert an Image</a>
+  </div>
+</section>
+
+<section id="converter" class="container">
+  <h2>Conversion Tool</h2>
+
+  <form id="convert-form" class="card" method="post" action="{% url 'converter:convert' %}" enctype="multipart/form-data" target="_blank">
+    {% csrf_token %}
+    <div class="card-body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop image here or press Enter to browse">
+        <div>
+          <strong>Drag & drop</strong> your image here<br>
+          <span class="muted">or click to browse</span>
+        </div>
+        <input id="file-input" type="file" name="image" accept="image/*, .heif, .heic" class="sr-only" />
+      </div>
+
+      <div class="grid two-cols mt">
+        <figure class="panel">
+          <figcaption class="panel-title">Input Preview</figcaption>
+          <img id="input-preview" class="preview" alt="Preview of the uploaded image" />
+          <p id="input-meta" class="meta muted"></p>
+        </figure>
+
+        <figure class="panel">
+          <figcaption class="panel-title">Output Preview</figcaption>
+          <img id="output-preview" class="preview" alt="Preview of the converted image (approximate)" />
+          <p id="output-meta" class="meta muted">Select options then Convert to download.</p>
+        </figure>
+      </div>
+
+      <hr class="sep">
+
+      <div class="grid three-cols mt">
+        <div class="field">
+          <label for="format">Output format</label>
+          <select id="format" name="format">
+            {% for f in formats %}
+              <option value="{{ f.value }}">{{ f.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quality">Quality (1-100)</label>
+          <div class="row gap">
+            <input id="quality" name="quality" type="number" min="1" max="100" value="80" class="w-40">
+            <input id="quality-range" type="range" min="1" max="100" value="80" class="flex-1">
+          </div>
+          <small class="muted">Applies to JPG/WEBP/AVIF. PNG ignores quality.</small>
+        </div>
+
+        <div class="field">
+          <label>Resize</label>
+          <div class="row gap">
+            <div>
+              <span class="muted small">Width (px)</span>
+              <input id="width" name="width" type="number" min="1" inputmode="numeric">
+            </div>
+            <div>
+              <span class="muted small">Height (px)</span>
+              <input id="height" name="height" type="number" min="1" inputmode="numeric">
+            </div>
+          </div>
+          <label class="row mt-sm">
+            <input id="lock_aspect" type="checkbox" name="lock_aspect" checked>
+            <span class="ml-sm">Lock aspect ratio</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="row mt">
+        <button type="submit" class="btn btn-primary" id="convert-btn" disabled>Convert Image</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+      </div>
+
+      <div id="tip" class="tip mt">
+        Tip: after selecting options, the converted file will download in a new tab. Your image is processed on the server.
+      </div>
+    </div>
+  </form>
+</section>
+
+<section id="help" class="container mt-xl">
+  <h2>Help & FAQ</h2>
+  <details>
+    <summary>Which formats are supported?</summary>
+    <p>You can upload JPG, PNG, WEBP, HEIC, and others supported by your browser. 
+       Output formats include JPG, PNG, WEBP, AVIF, HEIC, PDF and SVG.</p>
+</details>
+  <details>
+    <summary>When should I change quality?</summary>
+    <p>Higher quality yields larger files; lower quality reduces size but may soften details. PNG ignores quality as it is lossless.</p>
+  </details>
+  <details>
+    <summary>How does resizing work?</summary>
+    <p>Provide a width or height. With aspect ratio locked, the other dimension is calculated automatically. Unlock to set both independently.</p>
+  </details>
+  <details>
+    <summary>About PDF conversion</summary>
+    <p>PDF conversion preserves image quality and is ideal for documents. 
+        The image will be centered on a standard letter-sized page.</p>
+  </details>
+  <details>
+    <summary>About SVG Conversion</summary>
+    <p>
+        <strong>Vector SVG</strong>: Best for logos, icons, and simple graphics.
+        Complex photos will be embedded as high-quality raster images.
+    </p>
+    <p>
+        <strong>Note</strong>: Vector conversion works best with high-contrast, 
+        simple images. Photos will be embedded as PNG images within SVG.
+    </p>
+  </details>
+</section>
+{% endblock %}
