@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Understanding JPG vs PNG vs WEBP vs AVIF — ImgConvert{% endblock %}
+{% block content %}
+<section class="container mt-xl">
+  <h1>Understanding Different Image Formats</h1>
+  <p>Each format has trade-offs. Use this guide to choose the best option for your project.</p>
+  <h2>JPG</h2>
+  <p>Best for photography. Uses lossy compression; high quality at small sizes, but no transparency.</p>
+  <h2>PNG</h2>
+  <p>Lossless and supports transparency. Ideal for UI, logos, and graphics. Larger files than JPG/WEBP/AVIF.</p>
+  <h2>WEBP</h2>
+  <p>Modern and efficient, supports lossy and lossless modes, plus transparency. Broad browser support.</p>
+  <h2>AVIF</h2>
+  <p>Cutting-edge compression with excellent quality at tiny sizes. Support is growing rapidly; consider as a progressive enhancement.</p>
+</section>
+{% endblock %}

@@ -25,6 +25,16 @@
 
   function setActive(a) { dropzone.classList.toggle("active", a); }
 
+  async function convertHeicToJpeg(blob) {
+    // Use heic2any library for conversion
+    const conversionResult = await heic2any({
+        blob: blob,
+        toType: "image/jpeg",
+        quality: 0.8
+    });
+    return conversionResult;
+}
+
   function showNotice(message, type = "error") {
     if (!notice) return;
     notice.textContent = message;
@@ -57,32 +67,56 @@
   });
 
   function handleFile(f) {
-    clearNotice();
-    if (!f.type.startsWith("image/")) {
-      showNotice("Please choose an image file.", "error");
-      fileInput.value = "";
-      return;
-    }
-    if (f.size > MAX_UPLOAD_BYTES) {
-      const mb = Math.round(f.size / 1024 / 1024);
-      showNotice(`File too large (${mb} MB). Max allowed is 20 MB.`, "error");
-      fileInput.value = "";
-      return;
-    }
-    const url = URL.createObjectURL(f);
+      clearNotice();
+      // Allow HEIF/HEIC files in type check
+      if (!f.type.startsWith("image/") && !f.name.match(/\.(heic|heif)$/i)) {
+          showNotice("Please choose an image file.", "error");
+          fileInput.value = "";
+          return;
+      }
+      if (f.size > MAX_UPLOAD_BYTES) {
+          const mb = Math.round(f.size / 1024 / 1024);
+          showNotice(`File too large (${mb} MB). Max allowed is 20 MB.`, "error");
+          fileInput.value = "";
+          return;
+      }
+      
+      // Handle HEIF/HEIC files differently
+      if (f.type === 'image/heic' || f.type === 'image/heif' || f.name.match(/\.(heic|heif)$/i)) {
+          // Convert HEIF to JPEG for preview
+          convertHeicToJpeg(f)
+              .then(jpegBlob => {
+                  const url = URL.createObjectURL(jpegBlob);
+                  setPreview(url, f);
+              })
+              .catch(e => {
+                  console.error("HEIC conversion error:", e);
+                  showNotice("Failed to preview HEIC image. Converting for download will still work.", "info");
+                  // Fallback to placeholder
+                  inputPreview.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='12' fill='%2364748b'%3EHEIC%3C/text%3E%3C/svg%3E";
+                  inputMeta.textContent = `HEIC/HEIF file detected`;
+                  convertBtn.disabled = false;
+              });
+      } else {
+          const url = URL.createObjectURL(f);
+          setPreview(url, f);
+      }
+  }
+
+  function setPreview(url, f) {
     inputPreview.src = url;
     inputPreview.onload = () => {
-      naturalW = inputPreview.naturalWidth || 0;
-      naturalH = inputPreview.naturalHeight || 0;
-      ratio = naturalW && naturalH ? naturalH / naturalW : 1;
-      inputMeta.textContent = `Detected: ${naturalW}×${naturalH} • ${f.type}`;
-      widthInput.value = naturalW || "";
-      heightInput.value = naturalH || "";
-      convertBtn.disabled = false;
-      // Show the same as a rough "output preview" until converted
-      outputPreview.src = url;
-      outputMeta.textContent = `Target: ${widthInput.value || naturalW}×${heightInput.value || naturalH} • ${formatSel.value.toUpperCase()}`;
-      updateControlsForFormat();
+        naturalW = inputPreview.naturalWidth || 0;
+        naturalH = inputPreview.naturalHeight || 0;
+        ratio = naturalW && naturalH ? naturalH / naturalW : 1;
+        inputMeta.textContent = `Detected: ${naturalW}×${naturalH} • ${f.type}`;
+        widthInput.value = naturalW || "";
+        heightInput.value = naturalH || "";
+        convertBtn.disabled = false;
+        // Show the same as a rough "output preview" until converted
+        outputPreview.src = url;
+        outputMeta.textContent = `Target: ${widthInput.value || naturalW}×${heightInput.value || naturalH} • ${formatSel.value.toUpperCase()}`;
+        updateControlsForFormat();
     };
   }
 

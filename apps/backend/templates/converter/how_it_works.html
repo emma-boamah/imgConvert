@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}How It Works — ImgConvert{% endblock %}
+{% block content %}
+<section class="container mt-xl">
+  <h1>How It Works</h1>
+  <p>ImgConvert processes your images securely on the server to ensure consistent quality and broad format support.</p>
+  <h2>Image processing pipeline</h2>
+  <p>We use Pillow for decoding and encoding, with Pillow‑HEIF for HEIC/HEIF, and CairoSVG for SVG workflows. EXIF orientation is corrected automatically. Resizing uses high-quality Lanczos filtering.</p>
+  <h2>Formats and optimization</h2>
+  <p>Depending on your selection, we apply appropriate color space and quality parameters, with intelligent fallbacks for unsupported codecs.</p>
+  <h2>Privacy</h2>
+  <p>Your images are processed transiently to complete the conversion. We do not publish or share your files.</p>
+</section>
+{% endblock %}

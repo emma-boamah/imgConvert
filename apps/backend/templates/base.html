@@ -11,13 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.2.2/dist/heic2any.min.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container row">
       <a class="brand" href="/">ImgConvert</a>
       <nav class="nav">
-        <a href="#converter">Converter</a>
+        <a href="{% url 'converter:index' %}#converter">Converter</a>
+        <a href="{% url 'converter:how_it_works' %}">How it works</a>
+        <a href="{% url 'converter:blog_index' %}">Blog</a>
         <a href="#help">Help</a>
       </nav>
     </div>
@@ -31,9 +34,9 @@
     <div class="container row">
       <p>© {{ now|date:"Y" }} ImgConvert. All rights reserved.</p>
       <nav>
-        <a href="#help">Help</a>
-        <a href="#">Privacy</a>
-        <a href="#">Terms</a>
+        <a href="{% url 'converter:how_it_works' %}">How it works</a>
+        <a href="{% url 'converter:privacy' %}">Privacy</a>
+        <a href="{% url 'converter:terms' %}">Terms</a>
       </nav>
     </div>
   </footer>

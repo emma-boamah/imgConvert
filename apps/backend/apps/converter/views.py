@@ -2,7 +2,7 @@ try:
     import pillow_heif
     pillow_heif.register_heif_opener()
 except ImportError:
-    pass  # HEIC support not available
+    pass  # HEIF support not available
 import img2pdf
 from PIL import Image, ImageOps, UnidentifiedImageError, features
 from io import BytesIO
@@ -10,7 +10,7 @@ from django.conf import settings
 from django.http import HttpResponse, HttpRequest
 from django.shortcuts import render
 from django.utils.text import slugify
-from .services import convert_image_bytes, HEIF_SUPPORTED
+from .services import convert_image_bytes, HEIF_SUPPORTED, FORMAT_MAP
 
 
 
@@ -72,6 +72,7 @@ def convert_image(request: HttpRequest):
     )
 
     base = slugify(file.name.rsplit(".", 1)[0]) or "converted-image"
+    ext = FORMAT_MAP.get(out_format_key, ["", "webp"])[1]  # Get extension from FORMAT_MAP
     resp = HttpResponse(data, content_type=mime)
     resp["Content-Disposition"] = f'attachment; filename="{base}.{ext}"'
     resp["X-Image-Size"] = f"{w2}x{h2}"
@@ -198,3 +199,44 @@ def test_heif_support(request):
         return HttpResponse(response, content_type="text/html")
     except Exception as e:
         return HttpResponse(f"HEIF test failed: {str(e)}", status=500)
+    
+    # --------- Content pages for AdSense compliance ---------
+
+BLOG_ARTICLES = [
+    {
+        "slug": "best-practices-image-compression",
+        "title": "Best Practices for Image Compression",
+        "template": "blog/best_practices_image_compression.html",
+        "summary": "Learn how to reduce image size without sacrificing quality using the right formats, quality settings, and resizing.",
+    },
+    {
+        "slug": "understanding-image-formats-jpg-png-webp-avif",
+        "title": "Understanding JPG vs PNG vs WEBP vs AVIF",
+        "template": "blog/understanding_image_formats.html",
+        "summary": "A practical guide to when to use each format, transparency support, and compression trade-offs.",
+    },
+    {
+        "slug": "when-to-resize-images-and-how-it-affects-quality",
+        "title": "When to Resize Images and How It Affects Quality",
+        "template": "blog/when_to_resize_images.html",
+        "summary": "Resizing essentials: aspect ratio, pixel density, and platform-specific recommendations.",
+    },
+]
+
+def blog_index(request: HttpRequest):
+    return render(request, "blog/index.html", {"articles": BLOG_ARTICLES})
+
+def blog_article(request: HttpRequest, slug: str):
+    article = next((a for a in BLOG_ARTICLES if a["slug"] == slug), None)
+    if not article:
+        return HttpResponse("Article not found", status=404)
+    return render(request, article["template"], {"article": article})
+
+def how_it_works(request: HttpRequest):
+    return render(request, "converter/how_it_works.html")
+
+def privacy(request: HttpRequest):
+    return render(request, "legal/privacy.html")
+
+def terms(request: HttpRequest):
+    return render(request, "legal/terms.html")

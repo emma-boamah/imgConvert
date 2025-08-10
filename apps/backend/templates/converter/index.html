@@ -12,6 +12,19 @@
   </div>
 </section>
 
+<section class="container mt">
+  <p>
+    ImgConvert is a professional image conversion tool designed for creators and developers. 
+    Optimize images for websites, social media, and print by converting between JPG, PNG, WEBP, AVIF, HEIC, PDF, and SVG.
+    Maintain visual quality while reducing file size and improving performance.
+  </p>
+  <p>
+    Choose the right format for your use case: use WEBP/AVIF for modern web performance, PNG for crisp transparency, 
+    JPG for photography, and PDF for documents. For each conversion, you can control quality and dimensions, 
+    ensuring your images are tailored to their destination.
+  </p>
+</section>
+
 <section id="converter" class="container">
   <h2>Conversion Tool</h2>
 
@@ -59,7 +72,11 @@
             <input id="quality" name="quality" type="number" min="1" max="100" value="80" class="w-40">
             <input id="quality-range" type="range" min="1" max="100" value="80" class="flex-1">
           </div>
-          <small id="quality-help" class="muted">Applies to JPG/WEBP/AVIF/HEIF. PNG/SVG/PDF ignore quality.</small>
+          <small id="quality-help" class="muted">Applies to JPG/WEBP/AVIF/HEIC. PNG/SVG/PDF ignore quality.</small>
+          <details class="mt-sm">
+            <summary class="muted">Quality guidance</summary>
+            <p>Social media: 70–85 for balance; Web optimization: 60–80; Print or archival: 90–95.</p>
+          </details>
         </div>
 
         <div class="field">
@@ -78,12 +95,16 @@
             <input id="lock_aspect" type="checkbox" name="lock_aspect" checked>
             <span class="ml-sm">Lock aspect ratio</span>
           </label>
+          <details class="mt-sm">
+            <summary class="muted">Resizing tips</summary>
+            <p>For websites, target widths of 1200–1600px; for thumbnails 300–600px; preserve aspect ratio for natural results.</p>
+          </details>
         </div>
       </div>
 
       <div class="row mt">
         <button type="submit" class="btn btn-primary" id="convert-btn" disabled>Convert Image</button>
-        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
       </div>
 
       <div id="tip" class="tip mt">
