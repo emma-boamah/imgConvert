@@ -18,6 +18,7 @@
   <form id="convert-form" class="card" method="post" action="{% url 'converter:convert' %}" enctype="multipart/form-data" target="_blank">
     {% csrf_token %}
     <div class="card-body">
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
       <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop image here or press Enter to browse">
         <div>
           <strong>Drag & drop</strong> your image here<br>
@@ -52,13 +53,13 @@
           </select>
         </div>
 
-        <div class="field">
+        <div class="field" id="quality-field">
           <label for="quality">Quality (1-100)</label>
           <div class="row gap">
             <input id="quality" name="quality" type="number" min="1" max="100" value="80" class="w-40">
             <input id="quality-range" type="range" min="1" max="100" value="80" class="flex-1">
           </div>
-          <small class="muted">Applies to JPG/WEBP/AVIF. PNG ignores quality.</small>
+          <small id="quality-help" class="muted">Applies to JPG/WEBP/AVIF/HEIF. PNG/SVG/PDF ignore quality.</small>
         </div>
 
         <div class="field">
@@ -96,12 +97,12 @@
   <h2>Help & FAQ</h2>
   <details>
     <summary>Which formats are supported?</summary>
-    <p>You can upload JPG, PNG, WEBP, HEIC, and others supported by your browser. 
-       Output formats include JPG, PNG, WEBP, AVIF, HEIC, PDF and SVG.</p>
-</details>
+    <p>You can upload JPG, PNG, WEBP, HEIF, and others supported by your browser. 
+       Output formats include JPG, PNG, WEBP, AVIF, HEIF, PDF and SVG.</p>
+  </details>
   <details>
     <summary>When should I change quality?</summary>
-    <p>Higher quality yields larger files; lower quality reduces size but may soften details. PNG ignores quality as it is lossless.</p>
+    <p>Higher quality yields larger files; lower quality reduces size but may soften details. PNG/SVG/PDF ignore quality.</p>
   </details>
   <details>
     <summary>How does resizing work?</summary>

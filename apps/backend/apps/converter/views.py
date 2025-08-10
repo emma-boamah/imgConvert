@@ -4,12 +4,14 @@ try:
 except ImportError:
     pass  # HEIC support not available
 import img2pdf
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError, features
 from io import BytesIO
 from django.conf import settings
 from django.http import HttpResponse, HttpRequest
 from django.shortcuts import render
 from django.utils.text import slugify
+from .services import convert_image_bytes, HEIF_SUPPORTED
+
 
 
 from .services import convert_image_bytes
@@ -23,9 +25,9 @@ def index(request: HttpRequest):
         {"value": "avif", "label": "AVIF (best compression, if supported)"},
         {"value": "pdf", "label": "PDF (Document Format)"},
         {"value": "svg", "label": "SVG (Vector Format)"},
-        {"value": "heic", "label": "HEIC(Apple format)"},
+        {"value": "heif", "label": "HEIF(Apple format)"},
     ]
-    return render(request, "converter/index.html", {"formats": formats})
+    return render(request, "converter/index.html", {"formats": formats, "heif_supported": HEIF_SUPPORTED})
 
 def convert_image(request: HttpRequest):
     if request.method != "POST":
@@ -35,12 +37,18 @@ def convert_image(request: HttpRequest):
     if not file:
         return HttpResponse("No image uploaded.", status=400)
     
-    # Handle HEIC conversion requests
     out_format_key = request.POST.get("format", "webp")
-    if out_format_key == "heic":
-        return convert_to_heic(file)
+    
+    # Handle HEIF conversion requests with support check
+    if out_format_key == "heif":
+        if not HEIF_SUPPORTED:
+            return HttpResponse(
+                "HEIF conversion is not supported on this server. "
+                "The required HEIF encoder is not available.",
+                status=415
+            )
+        return convert_to_heif(file)
 
-    out_format_key = request.POST.get("format", "webp")
     quality = request.POST.get("quality")
     quality = int(quality) if quality else None
     width = request.POST.get("width")
@@ -100,8 +108,8 @@ def convert_to_pdf(file, quality, width, height, lock_aspect):
     except Exception as e:
         return HttpResponse(f"PDF conversion error: {str(e)}", status=500)
 
-def convert_to_heic(file):
-    """Convert uploaded file to HEIC format"""
+def convert_to_heif(file):
+    """Convert uploaded file to HEIF format"""
     try:
         with Image.open(file) as img:
             # Process image with EXIF orientation
@@ -111,14 +119,14 @@ def convert_to_heic(file):
             if img.mode != "RGB":
                 img = img.convert("RGB")
             
-            # Convert to HEIC with quality parameter
+            # Convert to HEIF with quality parameter
             buffer = BytesIO()
             img.save(buffer, format="HEIF", quality=85)  # Explicit format
             
             # Prepare response
             base = slugify(file.name.rsplit(".", 1)[0]) or "converted"
-            resp = HttpResponse(buffer.getvalue(), content_type='image/heic')
-            resp['Content-Disposition'] = f'attachment; filename="{base}.heic"'
+            resp = HttpResponse(buffer.getvalue(), content_type='image/heif')
+            resp['Content-Disposition'] = f'attachment; filename="{base}.heif"'
             return resp
             
     except UnidentifiedImageError:
@@ -126,8 +134,8 @@ def convert_to_heic(file):
     except Exception as e:
         # Add detailed error logging
         import traceback
-        print(f"HEIC conversion error: {str(e)}\n{traceback.format_exc()}")
-        return HttpResponse(f"HEIC conversion error: {str(e)}", status=500)
+        print(f"HEIF conversion error: {str(e)}\n{traceback.format_exc()}")
+        return HttpResponse(f"HEIF conversion error: {str(e)}", status=500)
     
 def resize_image(img, target_w, target_h, lock_aspect):
     """Resize image while maintaining aspect ratio if locked"""
@@ -150,15 +158,15 @@ def resize_image(img, target_w, target_h, lock_aspect):
         
     return img.resize((target_w, target_h), Image.LANCZOS)
 
-def test_heic_support(request):
-    """Endpoint to verify HEIC support"""
+def test_heif_support(request):
+    """Endpoint to verify HEIF support"""
     try:
         from PIL import features
         import pillow_heif
         
         # Check features
-        heic_decoder = features.check("heif_dec")
-        heic_encoder = features.check("heif_enc")
+        heif_decoder = features.check("heif_dec")
+        heif_encoder = features.check("heif_enc")
         
         # Create test image
         img = Image.new('RGB', (100, 100), color='red')
@@ -176,11 +184,11 @@ def test_heic_support(request):
         
         # Build response
         response = f"""
-        <h2>HEIC Support Test</h2>
+        <h2>HEIF Support Test</h2>
         <p><strong>Pillow Version:</strong> {pillow_version}</p>
         <p><strong>Pillow-HEIF Version:</strong> {pillow_heif_version}</p>
-        <p><strong>HEIC Decoder:</strong> {heic_decoder}</p>
-        <p><strong>HEIC Encoder:</strong> {heic_encoder}</p>
+        <p><strong>HEIF Decoder:</strong> {heif_decoder}</p>
+        <p><strong>HEIF Encoder:</strong> {heif_encoder}</p>
         <p><strong>Conversion Test:</strong> {conversion_works}</p>
         """
         
@@ -189,4 +197,4 @@ def test_heic_support(request):
             
         return HttpResponse(response, content_type="text/html")
     except Exception as e:
-        return HttpResponse(f"HEIC test failed: {str(e)}", status=500)
+        return HttpResponse(f"HEIF test failed: {str(e)}", status=500)

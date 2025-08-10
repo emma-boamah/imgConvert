@@ -13,12 +13,31 @@
   const convertBtn = document.getElementById("convert-btn");
   const resetBtn = document.getElementById("reset-btn");
   const formatSel = document.getElementById("format");
+  const qualityField = document.getElementById("quality-field");
+  const qualityHelp = document.getElementById("quality-help");
+  const form = document.getElementById("convert-form");
+  const notice = document.getElementById("notice");
 
   let naturalW = 0;
   let naturalH = 0;
   let ratio = 1;
+  const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
 
   function setActive(a) { dropzone.classList.toggle("active", a); }
+
+  function showNotice(message, type = "error") {
+    if (!notice) return;
+    notice.textContent = message;
+    notice.classList.remove("hidden", "notice--error", "notice--info");
+    notice.classList.add(type === "error" ? "notice--error" : "notice--info");
+  }
+
+  function clearNotice() {
+    if (!notice) return;
+    notice.textContent = "";
+    notice.classList.add("hidden");
+    notice.classList.remove("notice--error", "notice--info");
+  }
 
   dropzone.addEventListener("click", () => fileInput.click());
   dropzone.addEventListener("keydown", (e) => {
@@ -38,8 +57,15 @@
   });
 
   function handleFile(f) {
+    clearNotice();
     if (!f.type.startsWith("image/")) {
-      alert("Please choose an image file.");
+      showNotice("Please choose an image file.", "error");
+      fileInput.value = "";
+      return;
+    }
+    if (f.size > MAX_UPLOAD_BYTES) {
+      const mb = Math.round(f.size / 1024 / 1024);
+      showNotice(`File too large (${mb} MB). Max allowed is 20 MB.`, "error");
       fileInput.value = "";
       return;
     }
@@ -56,6 +82,7 @@
       // Show the same as a rough "output preview" until converted
       outputPreview.src = url;
       outputMeta.textContent = `Target: ${widthInput.value || naturalW}×${heightInput.value || naturalH} • ${formatSel.value.toUpperCase()}`;
+      updateControlsForFormat();
     };
   }
 
@@ -78,13 +105,41 @@
     }
     updateOutputMeta();
   });
-  formatSel.addEventListener("change", updateOutputMeta);
+  formatSel.addEventListener("change", () => { updateOutputMeta(); updateControlsForFormat(); });
   lockAspect.addEventListener("change", updateOutputMeta);
 
   function updateOutputMeta() {
     const w = parseInt(widthInput.value || naturalW || "0", 10);
     const h = parseInt(heightInput.value || naturalH || "0", 10);
     outputMeta.textContent = `Target: ${w}×${h} • ${formatSel.value.toUpperCase()}`;
+  }
+
+  function updateControlsForFormat() {
+    const fmt = (formatSel.value || "").toLowerCase();
+    const qualityApplies = ["jpeg", "webp", "avif", "heif"].includes(fmt);
+    quality.disabled = !qualityApplies;
+    qualityRange.disabled = !qualityApplies;
+    if (qualityField) qualityField.classList.toggle("is-disabled", !qualityApplies);
+    if (qualityHelp) {
+      qualityHelp.textContent = qualityApplies
+        ? "Applies to JPG/WEBP/AVIF/HEIF. PNG/SVG/PDF ignore quality."
+        : "Quality not applicable for PNG/SVG/PDF.";
+    }
+  }
+
+  // Converting state on submit
+  if (form) {
+    form.addEventListener("submit", () => {
+      clearNotice();
+      const original = convertBtn.textContent;
+      convertBtn.textContent = "Converting...";
+      convertBtn.disabled = true;
+      // Re-enable after a short delay so the user can quickly try again if needed
+      setTimeout(() => {
+        convertBtn.textContent = original;
+        convertBtn.disabled = false;
+      }, 4000);
+    });
   }
 
   resetBtn.addEventListener("click", () => {
@@ -96,5 +151,10 @@
     widthInput.value = "";
     heightInput.value = "";
     convertBtn.disabled = true;
+    clearNotice();
+    updateControlsForFormat();
   });
+
+  // Initialize format-dependent controls
+  updateControlsForFormat();
 })();

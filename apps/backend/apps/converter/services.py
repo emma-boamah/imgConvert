@@ -20,7 +20,7 @@ FORMAT_MAP = {
     "avif": ("AVIF", "avif"),
     "pdf": ("PDF", "pdf"),
     "svg": ("SVG", "svg"),
-    "heic": ("HEIF", "heif"),
+    "heif": ("HEIF", "heif"),
 }
 
 def process_image(
@@ -36,7 +36,7 @@ def process_image(
             try:
                 img.verify()  # Works for most formats
             except (AttributeError, NotImplementedError):
-                # Formats like HEIC don't support verify
+                # Formats like HEIF don't support verify
                 # We'll do a full load instead
                 pass
     except Exception as e:
@@ -133,19 +133,19 @@ def convert_standard_image(
     
     img, w, h = process_image(file_bytes, target_w, target_h, lock_aspect)
     
-    # Handle unsupported HEIC
+    # Handle unsupported HEIF
     if fmt == "HEIF" and not HEIF_SUPPORTED:
         return convert_standard_image(
             file_bytes, "webp", quality, target_w, target_h, lock_aspect, background
         )
     
-    # Special handling for HEIC format
+    # Special handling for HEIF format
     if fmt == "HEIF":
-        # HEIC requires RGB mode
+        # HEIF requires RGB mode
         if img.mode != "RGB":
             img = img.convert("RGB")
         
-        # HEIC doesn't support transparency - apply background
+        # HEIF doesn't support transparency - apply background
         if img.mode in ('RGBA', 'LA', 'P'):
             bg_color = background or (255, 255, 255)
             bg_img = Image.new("RGB", img.size, bg_color)
@@ -172,9 +172,9 @@ def convert_standard_image(
         buffer = BytesIO()
         img.save(buffer, format=fmt, **save_kwargs)
         mime = f"image/{ext}" if ext != "jpg" else "image/jpeg"
-        # Special MIME type for HEIC
+        # Special MIME type for HEIF
         if fmt == "HEIF":
-            mime = "image/heic"
+            mime = "image/heif"
         return buffer.getvalue(), mime, ext, (w, h)
     except Exception as e:
         if format_key != "webp":
@@ -289,8 +289,8 @@ def create_svg_with_embedded_image(
     '''
     return svg_content.encode(), "image/svg+xml", "svg", (width, height)
 
-def check_heic_support():
-    """Verify HEIC encoder is available"""
+def check_heif_support():
+    """Verify HEIF encoder is available"""
     try:
         # Create test image
         img = Image.new('RGB', (10, 10), color='red')
@@ -298,8 +298,8 @@ def check_heic_support():
         img.save(buffer, format="HEIF")
         return True
     except Exception as e:
-        print(f"HEIC support check failed: {str(e)}")
+        print(f"HEIF support check failed: {str(e)}")
         return False
     
-HEIF_SUPPORTED = check_heic_support()
+HEIF_SUPPORTED = check_heif_support()
 
