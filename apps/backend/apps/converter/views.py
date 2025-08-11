@@ -26,6 +26,7 @@ def index(request: HttpRequest):
         {"value": "pdf", "label": "PDF (Document Format)"},
         {"value": "svg", "label": "SVG (Vector Format)"},
         {"value": "heif", "label": "HEIF(Apple format)"},
+        {"value": "gif", "label": "GIF (animated supported)"},
     ]
     return render(request, "converter/index.html", {"formats": formats, "heif_supported": HEIF_SUPPORTED})
 

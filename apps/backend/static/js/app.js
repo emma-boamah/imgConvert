@@ -150,14 +150,15 @@
 
   function updateControlsForFormat() {
     const fmt = (formatSel.value || "").toLowerCase();
+    // Adding gif to formats that don't use quality
     const qualityApplies = ["jpeg", "webp", "avif", "heif"].includes(fmt);
     quality.disabled = !qualityApplies;
     qualityRange.disabled = !qualityApplies;
     if (qualityField) qualityField.classList.toggle("is-disabled", !qualityApplies);
     if (qualityHelp) {
       qualityHelp.textContent = qualityApplies
-        ? "Applies to JPG/WEBP/AVIF/HEIF. PNG/SVG/PDF ignore quality."
-        : "Quality not applicable for PNG/SVG/PDF.";
+        ? "Applies to JPG/WEBP/AVIF/HEIF. PNG/SVG/PDF/GIF ignore quality."
+        : "Quality not applicable for PNG/SVG/PDF/GIF.";
     }
   }
 

@@ -21,6 +21,7 @@ FORMAT_MAP = {
     "pdf": ("PDF", "pdf"),
     "svg": ("SVG", "svg"),
     "heif": ("HEIF", "heif"),
+    "gif": ("GIF", "gif"),
 }
 
 def process_image(
@@ -109,6 +110,10 @@ def convert_image_bytes(
             result = convert_to_svg(
                 file_bytes, target_w, target_h, lock_aspect, dpi, background
             )
+        elif format_key == "gif":  # Add GIF handling
+            result = convert_to_gif(
+                file_bytes, quality, target_w, target_h, lock_aspect, background
+            )
         else:
             result = convert_standard_image(
                 file_bytes, format_key, quality, target_w, target_h, lock_aspect, background
@@ -188,6 +193,10 @@ def optimize_color_mode(img: Image.Image, fmt: str) -> Image.Image:
     if fmt in {"JPEG", "WEBP", "AVIF"}:
         if img.mode in ("RGBA", "LA", "P"):
             return img.convert("RGB")
+    elif fmt == "GIF":
+        # Convert to palette mode for GIF
+        if img.mode in ("RGBA", "LA", "P", "RGB"):
+            return img.convert("P", palette=Image.ADAPTIVE, dither=Image.FLOYDSTEINBERG)
     return img
 
 def convert_to_pdf(
@@ -264,6 +273,75 @@ def convert_to_svg(
         return svg_data, "image/svg+xml", "svg", (w, h)
     except Exception:
         return create_svg_with_embedded_image(img, w, h)
+    
+def convert_to_gif(
+    file_bytes: bytes,
+    quality: Optional[int],
+    target_w: Optional[int],
+    target_h: Optional[int],
+    lock_aspect: bool,
+    background: Optional[str] = None
+) -> Tuple[bytes, str, str, Tuple[int, int]]:
+    """Convert to GIF, preserving animation if it exists"""
+    try:
+        with Image.open(BytesIO(file_bytes)) as img:
+            # Check if image is animated
+            is_animated = hasattr(img, 'is_animated') and img.is_animated
+            
+            # Process first frame to get target size
+            first_frame = img.copy()
+            first_frame = ImageOps.exif_transpose(first_frame)
+            resized_frame, w, h = resize_image(first_frame, target_w, target_h, lock_aspect)
+            
+            frames = []
+            durations = []
+            
+            if is_animated:
+                # Process all frames for animation
+                for frame_index in range(img.n_frames):
+                    img.seek(frame_index)
+                    frame = img.copy()
+                    frame = ImageOps.exif_transpose(frame)
+                    frame, _, _ = resize_image(frame, w, h, False)  # Use same size for all frames
+                    
+                    # Apply background if needed
+                    if background and frame.mode in ('RGBA', 'LA', 'P'):
+                        bg_img = Image.new("RGB", frame.size, background)
+                        bg_img.paste(frame, mask=frame.split()[-1])
+                        frame = bg_img
+                    
+                    # Convert to palette mode for GIF
+                    frame = frame.convert("P", palette=Image.ADAPTIVE, dither=Image.FLOYDSTEINBERG)
+                    frames.append(frame)
+                    
+                    # Preserve frame duration
+                    durations.append(img.info.get('duration', 100))
+            else:
+                # Single frame GIF
+                frame = resized_frame
+                if background and frame.mode in ('RGBA', 'LA', 'P'):
+                    bg_img = Image.new("RGB", frame.size, background)
+                    bg_img.paste(frame, mask=frame.split()[-1])
+                    frame = bg_img
+                frame = frame.convert("P", palette=Image.ADAPTIVE, dither=Image.FLOYDSTEINBERG)
+                frames.append(frame)
+                durations = [100]  # Default duration for single frame
+            
+            # Save as GIF
+            buffer = BytesIO()
+            save_kwargs = {
+                'save_all': True,
+                'append_images': frames[1:],
+                'duration': durations,
+                'loop': 0,  # Loop forever
+                'optimize': True,
+            }
+            frames[0].save(buffer, format="GIF", **save_kwargs)
+            
+            return buffer.getvalue(), "image/gif", "gif", (w, h)
+            
+    except Exception as e:
+        raise RuntimeError(f"GIF conversion failed: {str(e)}")
 
 def create_svg_with_embedded_image(
     img: Image.Image, 
