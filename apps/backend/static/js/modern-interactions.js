@@ -152,6 +152,9 @@ document.addEventListener("DOMContentLoaded", () => {
         inputPreview.src = e.target.result
         inputPreview.style.display = "block"
 
+        // Add this to trigger preview after image loads
+        inputPreview.onload = updateOutputPreview;
+
         // Update metadata
         const sizeKB = (file.size / 1024).toFixed(1)
         const sizeMB = (file.size / (1024 * 1024)).toFixed(2)
@@ -178,6 +181,129 @@ document.addEventListener("DOMContentLoaded", () => {
       reader.readAsDataURL(file)
     }
   }
+
+  // Output preview functionality
+    let lastPreviewURL = null;
+    let conversionTimeout = null;
+
+    function updateOutputPreview() {
+        const inputImg = document.getElementById('input-preview');
+        const outputImg = document.getElementById('output-preview');
+        const outputMeta = document.getElementById('output-meta');
+        const format = document.getElementById('format').value;
+        const previewContainer = outputImg.closest('.preview-container');
+
+        // Clear any existing timeout
+        if (conversionTimeout) {
+            clearTimeout(conversionTimeout);
+            conversionTimeout = null;
+        }
+
+        // Show loading state
+        previewContainer.classList.add('preview-loading');
+        if (outputMeta) {
+            outputMeta.textContent = 'Generating preview...';
+            outputMeta.style.opacity = '1';
+        }
+
+        // Clear previous preview if exists
+        if (lastPreviewURL) {
+            URL.revokeObjectURL(lastPreviewURL);
+            lastPreviewURL = null;
+        }
+
+        // Get settings
+        const quality = parseInt(document.getElementById('quality').value);
+        const width = document.getElementById('width').value;
+        const height = document.getElementById('height').value;
+        const lockAspect = document.getElementById('lock_aspect').checked;
+
+        // Create canvas for conversion
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Calculate dimensions
+        let targetWidth = inputImg.naturalWidth;
+        let targetHeight = inputImg.naturalHeight;
+
+        if (width || height) {
+            if (lockAspect) {
+            const aspect = inputImg.naturalWidth / inputImg.naturalHeight;
+
+            if (width && !height) {
+                targetWidth = parseInt(width);
+                targetHeight = Math.round(targetWidth / aspect);
+            } else if (height && !width) {
+                targetHeight = parseInt(height);
+                targetWidth = Math.round(targetHeight * aspect);
+            } else {
+                targetWidth = parseInt(width);
+                targetHeight = parseInt(height);
+            }
+            } else {
+                targetWidth = width ? parseInt(width) : targetWidth;
+                targetHeight = height ? parseInt(height) : targetHeight;
+            }
+        }
+
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        // Draw image with new dimensions
+        ctx.drawImage(inputImg, 0, 0, targetWidth, targetHeight);
+
+        // Convert to selected format
+        let mimeType;
+        switch(format) {
+            case 'jpeg': mimeType = 'image/jpeg'; break;
+            case 'png': mimeType = 'image/png'; break;
+            case 'webp': mimeType = 'image/webp'; break;
+            default: mimeType = 'image/png';
+        }
+
+        // Generate preview
+        canvas.toBlob(blob => {
+            // Remove loading state
+            previewContainer.classList.remove('preview-loading');
+            
+            if (!blob) {
+                outputMeta.textContent = 'Preview generation failed';
+                outputMeta.style.opacity = '1';
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            lastPreviewURL = url;
+            outputImg.src = url;
+
+            // Update metadata
+            const sizeKB = (blob.size / 1024).toFixed(1);
+            outputMeta.textContent = `${targetWidth}×${targetHeight} • ${sizeKB} KB • ${format.toUpperCase()}`;
+
+            // Show success state briefly
+            previewContainer.classList.add('preview-success');
+                setTimeout(() => {
+                    previewContainer.classList.remove('preview-success');
+                }, 1000);
+            }, mimeType, quality/100);
+        }
+
+        // Add event listeners to call updateOutputPreview when settings change
+        document.addEventListener('DOMContentLoaded', () => {
+        const settingsControls = [
+            'format', 'quality', 'quality-range', 'width', 'height', 'lock_aspect'
+        ];
+        
+        settingsControls.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+            element.addEventListener('input', updateOutputPreview);
+            }
+        });
+        
+        // Update preview when file is loaded
+        document.getElementById('input-preview').addEventListener('load', updateOutputPreview);
+    });
 
   // FAQ accordion enhancement
   document.querySelectorAll(".faq-item").forEach((item) => {

@@ -603,6 +603,7 @@ body {
 }
 
 .preview-container {
+    position: relative;
   padding: 2rem;
   min-height: 200px;
   display: flex;
@@ -623,6 +624,47 @@ body {
   color: var(--gray-600);
   background: white;
   border-top: 1px solid var(--gray-200);
+}
+
+.preview-loading::after {
+  content: "Generating preview...";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--gray-500);
+  font-size: 0.875rem;
+  z-index: 10;
+}
+
+.preview-success::after {
+  content: "✓ Preview ready";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(16, 185, 129, 0.9);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  z-index: 10;
+  animation: fadeOut 1.5s forwards;
+}
+
+@keyframes fadeOut {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.preview-container {
+  position: relative;
+}
+
+.preview-loading .preview-image,
+.preview-success .preview-image {
+  opacity: 0.3;
 }
 
 /* Controls */

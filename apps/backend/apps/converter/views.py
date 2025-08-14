@@ -38,7 +38,8 @@ def convert_image(request: HttpRequest):
     if not file:
         return HttpResponse("No image uploaded.", status=400)
     
-    out_format_key = request.POST.get("format", "webp")
+    # Check if the file is an image
+    out_format_key = request.POST.get("format", "webp").lower()
     
     # Handle HEIF conversion requests with support check
     if out_format_key == "heif":
