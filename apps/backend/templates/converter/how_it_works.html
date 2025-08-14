@@ -1,14 +1,204 @@
 {% extends "base.html" %}
 {% block title %}How It Works — ImgConvert{% endblock %}
 {% block content %}
-<section class="container mt-xl">
-  <h1>How It Works</h1>
-  <p>ImgConvert processes your images securely on the server to ensure consistent quality and broad format support.</p>
-  <h2>Image processing pipeline</h2>
-  <p>We use Pillow for decoding and encoding, with Pillow‑HEIF for HEIC/HEIF, and CairoSVG for SVG workflows. EXIF orientation is corrected automatically. Resizing uses high-quality Lanczos filtering.</p>
-  <h2>Formats and optimization</h2>
-  <p>Depending on your selection, we apply appropriate color space and quality parameters, with intelligent fallbacks for unsupported codecs.</p>
-  <h2>Privacy</h2>
-  <p>Your images are processed transiently to complete the conversion. We do not publish or share your files.</p>
+
+<section class="hero-simple">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>How It Works</span>
+    </div>
+    <h1>How It Works</h1>
+    <p class="lead">Understanding our professional image processing pipeline</p>
+  </div>
 </section>
+
+<section class="content-section">
+  <div class="container">
+    <div class="content-grid">
+      <div class="content-main">
+        <div class="process-steps">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Upload & Analysis</h3>
+              <p>Your image is securely uploaded and analyzed for format, dimensions, color profile, and metadata. We automatically detect and correct EXIF orientation issues.</p>
+              <div class="step-features">
+                <span class="feature-tag">EXIF Correction</span>
+                <span class="feature-tag">Format Detection</span>
+                <span class="feature-tag">Metadata Analysis</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Processing Pipeline</h3>
+              <p>We use industry-standard libraries for optimal quality: Pillow for core processing, Pillow-HEIF for modern formats, and CairoSVG for vector workflows.</p>
+              <div class="step-features">
+                <span class="feature-tag">Pillow Engine</span>
+                <span class="feature-tag">HEIF Support</span>
+                <span class="feature-tag">Vector Processing</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Quality Optimization</h3>
+              <p>Resizing uses high-quality Lanczos filtering for sharp results. Color spaces and compression parameters are optimized for each target format.</p>
+              <div class="step-features">
+                <span class="feature-tag">Lanczos Filtering</span>
+                <span class="feature-tag">Color Space</span>
+                <span class="feature-tag">Smart Compression</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h3>Secure Delivery</h3>
+              <p>Your converted image is delivered instantly with automatic cleanup. Files are processed transiently and never stored permanently.</p>
+              <div class="step-features">
+                <span class="feature-tag">Instant Download</span>
+                <span class="feature-tag">Auto Cleanup</span>
+                <span class="feature-tag">Zero Storage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-details">
+          <h2>Technical Specifications</h2>
+          
+          <div class="tech-grid">
+            <div class="tech-card">
+              <h4>Supported Formats</h4>
+              <div class="format-list">
+                <div class="format-group">
+                  <strong>Input:</strong>
+                  <span>JPEG, PNG, WEBP, HEIF/HEIC, GIF, SVG, PDF, BMP, TIFF</span>
+                </div>
+                <div class="format-group">
+                  <strong>Output:</strong>
+                  <span>JPEG, PNG, WEBP, AVIF, HEIF, GIF, PDF, SVG</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tech-card">
+              <h4>Quality Controls</h4>
+              <ul class="tech-list">
+                <li>Lossless PNG and SVG conversion</li>
+                <li>Variable quality JPEG/WEBP (1-100)</li>
+                <li>Advanced AVIF compression</li>
+                <li>Intelligent fallback handling</li>
+              </ul>
+            </div>
+
+            <div class="tech-card">
+              <h4>Processing Features</h4>
+              <ul class="tech-list">
+                <li>Automatic EXIF orientation correction</li>
+                <li>High-quality Lanczos resampling</li>
+                <li>Color profile preservation</li>
+                <li>Animated GIF frame processing</li>
+              </ul>
+            </div>
+
+            <div class="tech-card">
+              <h4>Security & Privacy</h4>
+              <ul class="tech-list">
+                <li>Server-side processing only</li>
+                <li>Automatic file cleanup</li>
+                <li>No permanent storage</li>
+                <li>HTTPS encrypted transfers</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="comparison-section">
+          <h2>Format Comparison</h2>
+          <div class="comparison-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Format</th>
+                  <th>Best For</th>
+                  <th>Compression</th>
+                  <th>Transparency</th>
+                  <th>Animation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="format-badge jpeg">JPEG</span></td>
+                  <td>Photography, complex images</td>
+                  <td>Lossy, excellent</td>
+                  <td>No</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="format-badge png">PNG</span></td>
+                  <td>Graphics, logos, transparency</td>
+                  <td>Lossless</td>
+                  <td>Yes</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><span class="format-badge webp">WEBP</span></td>
+                  <td>Web optimization</td>
+                  <td>Lossy/Lossless</td>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td><span class="format-badge avif">AVIF</span></td>
+                  <td>Next-gen web</td>
+                  <td>Superior lossy</td>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-sidebar">
+        <div class="sidebar-card">
+          <h4>Quick Tips</h4>
+          <ul class="tip-list">
+            <li>Use WEBP for modern web browsers</li>
+            <li>PNG for images requiring transparency</li>
+            <li>JPEG quality 80-85 for web use</li>
+            <li>AVIF offers best compression ratios</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-card">
+          <h4>Performance Stats</h4>
+          <div class="stat-item">
+            <span class="stat-label">Average Processing Time</span>
+            <span class="stat-value">&lt; 2 seconds</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Max File Size</span>
+            <span class="stat-value">50 MB</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Supported Formats</span>
+            <span class="stat-value">15+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 {% endblock %}

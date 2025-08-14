@@ -1,16 +1,17 @@
-{% extends "base.html" %}
+{% extends "index.html" %}
 {% block title %}Best Practices for Image Compression — ImgConvert{% endblock %}
-{% block content %}
-<section class="container mt-xl">
-  <h1>Best Practices for Image Compression</h1>
-  <p>Great compression balances small file sizes with visual fidelity. Here are practical tips that work across formats.</p>
-  <h2>Choose the right format</h2>
-  <p>For photos, start with JPG, WEBP, or AVIF. For graphics or transparency, use PNG or WEBP. For Apple workflows, HEIC is efficient.</p>
-  <h2>Dial in quality</h2>
-  <p>Start at 80 for social/web, then adjust. Below 60 may show banding; above 90 often increases size with minimal gain.</p>
-  <h2>Resize deliberately</h2>
-  <p>Match dimensions to the display context. Serving oversized images wastes bandwidth without improving clarity.</p>
-  <h2>Automate your workflow</h2>
-  <p>Use batch conversion and caching. ImgConvert helps you apply consistent settings quickly.</p>
-</section>
+{% block blog_content %}
+<p>Great compression balances small file sizes with visual fidelity. Here are practical tips that work across formats.</p>
+
+<h2>Choose the right format</h2>
+<p>For photos, start with JPG, WEBP, or AVIF. For graphics or transparency, use PNG or WEBP. For Apple workflows, HEIC is efficient.</p>
+
+<h2>Dial in quality</h2>
+<p>Start at 80 for social/web, then adjust. Below 60 may show banding; above 90 often increases size with minimal gain.</p>
+
+<h2>Resize deliberately</h2>
+<p>Match dimensions to the display context. Serving oversized images wastes bandwidth without improving clarity.</p>
+
+<h2>Automate your workflow</h2>
+<p>Use batch conversion and caching. ImgConvert helps you apply consistent settings quickly.</p>
 {% endblock %}

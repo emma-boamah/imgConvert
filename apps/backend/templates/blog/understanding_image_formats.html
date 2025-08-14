@@ -1,16 +1,17 @@
-{% extends "base.html" %}
-{% block title %}Understanding JPG vs PNG vs WEBP vs AVIF — ImgConvert{% endblock %}
-{% block content %}
-<section class="container mt-xl">
-  <h1>Understanding Different Image Formats</h1>
-  <p>Each format has trade-offs. Use this guide to choose the best option for your project.</p>
-  <h2>JPG</h2>
-  <p>Best for photography. Uses lossy compression; high quality at small sizes, but no transparency.</p>
-  <h2>PNG</h2>
-  <p>Lossless and supports transparency. Ideal for UI, logos, and graphics. Larger files than JPG/WEBP/AVIF.</p>
-  <h2>WEBP</h2>
-  <p>Modern and efficient, supports lossy and lossless modes, plus transparency. Broad browser support.</p>
-  <h2>AVIF</h2>
-  <p>Cutting-edge compression with excellent quality at tiny sizes. Support is growing rapidly; consider as a progressive enhancement.</p>
-</section>
+{% extends "index.html" %}
+{% block title %}Understanding Image Formats — ImgConvert{% endblock %}
+{% block blog_content %}
+<p>Different image formats serve different purposes. Understanding when to use each format helps optimize both quality and file size.</p>
+
+<h2>JPEG - The Universal Standard</h2>
+<p>Best for photographs and complex images with many colors. Lossy compression means smaller files but some quality loss.</p>
+
+<h2>PNG - Transparency and Graphics</h2>
+<p>Perfect for logos, graphics, and images requiring transparency. Lossless compression preserves all image data.</p>
+
+<h2>WebP - Modern Efficiency</h2>
+<p>Google's format offering better compression than JPEG and PNG while supporting transparency and animation.</p>
+
+<h2>AVIF - Next Generation</h2>
+<p>The newest format with superior compression and quality. Growing browser support makes it increasingly viable.</p>
 {% endblock %}
