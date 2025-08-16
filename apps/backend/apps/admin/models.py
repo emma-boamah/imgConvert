@@ -58,6 +58,8 @@ class AdSenseSettings(models.Model):
 
     class Meta:
         db_table = 'adsense_config'
+        verbose_name = 'AdSense Settings'
+        verbose_name_plural = 'AdSense Settings'
 
     @classmethod
     def get_config(cls):

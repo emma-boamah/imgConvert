@@ -1,18 +1,19 @@
 from django import template
 from django.utils.safestring import mark_safe
 from ..content_models import AdSenseSettings, SiteSettings
+from django.db.utils import OperationalError, ProgrammingError
 
 register = template.Library()
 
 @register.simple_tag
 def adsense_head_code():
     """Insert AdSense head code for auto ads"""
-    config = AdSenseSettings.get_config()
-    
-    if not config.publisher_id:
+    try:
+        config = AdSenseSettings.get_config()
+    except (OperationalError, ProgrammingError):
         return ""
     
-    if config.auto_ads_enabled:
+    if not getattr(config, 'publisher_id', ''):
         return mark_safe(f'''
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={config.publisher_id}"
                 crossorigin="anonymous"></script>
@@ -32,44 +33,65 @@ def adsense_head_code():
 @register.inclusion_tag('adsense/display_ad.html')
 def adsense_display_ad(slot_id, width=320, height=100, responsive=True, ad_format="auto"):
     """Display an AdSense ad unit"""
-    config = AdSenseSettings.get_config()
+    try:
+        config = AdSenseSettings.get_config()
+        publisher_id = getattr(config, 'publisher_id', '')
+        default_slot = getattr(config, 'ad_unit_id', '')
+    except (OperationalError, ProgrammingError):
+        publisher_id = ''
+        default_slot = ''
     
     return {
-        'publisher_id': config.publisher_id,
-        'slot_id': slot_id or config.ad_unit_id,
+        'publisher_id': publisher_id,
+        'slot_id': slot_id or default_slot,
         'width': width,
         'height': height,
         'responsive': responsive,
         'ad_format': ad_format,
-        'show_ad': bool(config.publisher_id),
+        'show_ad': bool(publisher_id),
     }
 
 @register.inclusion_tag('adsense/in_article_ad.html')
 def adsense_in_article_ad(slot_id=None):
     """Display an in-article AdSense ad"""
-    config = AdSenseSettings.get_config()
+    try:
+        config = AdSenseSettings.get_config()
+        publisher_id = getattr(config, 'publisher_id', '')
+        default_slot = getattr(config, 'ad_unit_id', '')
+    except (OperationalError, ProgrammingError):
+        publisher_id = ''
+        default_slot = ''
     
     return {
-        'publisher_id': config.publisher_id,
-        'slot_id': slot_id or config.ad_unit_id,
-        'show_ad': bool(config.publisher_id),
+        'publisher_id': publisher_id,
+        'slot_id': slot_id or default_slot,
+        'show_ad': bool(publisher_id),
     }
 
 @register.inclusion_tag('adsense/sidebar_ad.html')
 def adsense_sidebar_ad(slot_id=None):
     """Display a sidebar AdSense ad"""
-    config = AdSenseSettings.get_config()
+    try:
+        config = AdSenseSettings.get_config()
+        publisher_id = getattr(config, 'publisher_id', '')
+        default_slot = getattr(config, 'ad_unit_id', '')
+    except (OperationalError, ProgrammingError):
+        publisher_id = ''
+        default_slot = ''
     
     return {
-        'publisher_id': config.publisher_id,
-        'slot_id': slot_id or config.ad_unit_id,
-        'show_ad': bool(config.publisher_id),
+        'publisher_id': publisher_id,
+        'slot_id': slot_id or default_slot,
+        'show_ad': bool(publisher_id),
     }
 
 @register.simple_tag
 def google_analytics_code():
     """Insert Google Analytics tracking code"""
-    ga_id = SiteSettings.get_setting('google_analytics_id')
+    try:
+        ga_id = SiteSettings.get_setting('google_analytics_id')
+    except (OperationalError, ProgrammingError):
+        ga_id = ''
     
     if not ga_id:
         return ""

@@ -66,5 +66,5 @@ class AdSenseSettings(models.Model):
     
     @classmethod
     def get_config(cls):
-        config, created = cls.objects.get_or_create(pk=1)
-        return config
+        # Avoid creating record during template rendering if table/migration not ready
+        return cls.objects.first() or cls()
