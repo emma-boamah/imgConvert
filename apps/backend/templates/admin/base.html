@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-geist: "Geist", sans-serif;
+            --font-manrope: "Manrope", sans-serif;
+        }
+        .font-geist { font-family: var(--font-geist); }
+        .font-manrope { font-family: var(--font-manrope); }
+    </style>
+</head>
+<body class="h-full bg-gray-50 font-manrope">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white shadow-sm border-r border-gray-200">
+            <div class="p-6">
+                <h1 class="text-xl font-geist font-bold text-gray-900">Admin Panel</h1>
+            </div>
+            <nav class="mt-6">
+                <div class="px-3">
+                    <a href="{% url 'admin_panel:dashboard' %}" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {% if request.resolver_match.url_name == 'dashboard' %}bg-blue-50 text-blue-700{% endif %}">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="{% url 'admin_panel:traffic_analytics' %}" class="flex items-center px-3 py-2 mt-1 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {% if request.resolver_match.url_name == 'traffic_analytics' %}bg-blue-50 text-blue-700{% endif %}">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Traffic Analytics
+                    </a>
+                    <a href="{% url 'admin_panel:content_management' %}" class="flex items-center px-3 py-2 mt-1 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {% if request.resolver_match.url_name == 'content_management' %}bg-blue-50 text-blue-700{% endif %}">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Content Management
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-geist font-bold text-gray-900">
+                            {% block page_title %}Dashboard{% endblock %}
+                        </h2>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm text-gray-500">Welcome, {{ user.username }}</span>
+                            <a href="/admin/logout/" class="text-sm text-blue-600 hover:text-blue-800">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

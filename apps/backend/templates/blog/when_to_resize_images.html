@@ -1,14 +1,471 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block title %}When to Resize Images and How It Affects Quality — ImgConvert{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/modern-styles.css' %}">
+{% endblock %}
+
 {% block content %}
-<section class="container mt-xl">
-  <h1>When to Resize Images and How It Affects Quality</h1>
-  <p>Resizing controls pixel dimensions and perceived sharpness. Use these guidelines to pick the right size.</p>
-  <h2>Maintain aspect ratio</h2>
-  <p>Lock aspect ratio to prevent distortion. Calculate the missing dimension automatically for balanced results.</p>
-  <h2>Pick target dimensions</h2>
-  <p>Common sizes: 1200–1600px for hero images, 800–1200px for content, 300–600px for thumbnails.</p>
-  <h2>Upscaling vs downscaling</h2>
-  <p>Downscaling improves density and sharpness; upscaling may introduce blur. Prefer higher-quality originals when possible.</p>
+<!-- Hero Section -->
+<section class="blog-hero">
+    <div class="hero-background"></div>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <svg class="hero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                </svg>
+                Image Resizing Guide
+            </div>
+            <h1 class="hero-title">When to Resize Images and How It Affects Quality</h1>
+            <p class="hero-subtitle">Master the art of image resizing with interactive demonstrations and practical guidelines for optimal visual results.</p>
+            
+            <!-- Interactive Resize Demo -->
+            <div class="resize-demo-container">
+                <div class="demo-image-wrapper">
+                    <img src="/placeholder.svg?height=300&width=400" 
+                         alt="Resize demonstration" 
+                         class="demo-image" 
+                         id="resizeDemo">
+                    <div class="demo-controls">
+                        <div class="control-group">
+                            <label>Width: <span id="widthValue">400</span>px</label>
+                            <input type="range" id="widthSlider" min="200" max="800" value="400">
+                        </div>
+                        <div class="control-group">
+                            <label>Height: <span id="heightValue">300</span>px</label>
+                            <input type="range" id="heightSlider" min="150" max="600" value="300">
+                        </div>
+                        <button class="aspect-lock-btn" id="aspectLock">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <circle cx="12" cy="16" r="1"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            Lock Aspect Ratio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
+
+<!-- Main Content -->
+<article class="blog-article">
+    <div class="container">
+        <div class="article-content">
+            
+            <!-- Aspect Ratio Section -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <svg class="section-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Maintain Aspect Ratio
+                </h2>
+                <p class="section-description">Lock aspect ratio to prevent distortion. Calculate the missing dimension automatically for balanced results.</p>
+                
+                <div class="aspect-ratio-demo">
+                    <div class="demo-grid">
+                        <div class="demo-item correct">
+                            <img src="/placeholder.svg?height=200&width=300" alt="Correct aspect ratio">
+                            <div class="demo-label correct">✓ Correct (4:3)</div>
+                        </div>
+                        <div class="demo-item incorrect">
+                            <img src="/placeholder.svg?height=200&width=300" alt="Distorted aspect ratio" style="transform: scaleX(1.5);">
+                            <div class="demo-label incorrect">✗ Distorted</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Aspect Ratio Calculator -->
+                    <div class="calculator-card">
+                        <h3>Aspect Ratio Calculator</h3>
+                        <div class="calculator-inputs">
+                            <div class="input-group">
+                                <label>Original Width</label>
+                                <input type="number" id="origWidth" value="1920" placeholder="1920">
+                            </div>
+                            <div class="input-group">
+                                <label>Original Height</label>
+                                <input type="number" id="origHeight" value="1080" placeholder="1080">
+                            </div>
+                            <div class="input-group">
+                                <label>New Width</label>
+                                <input type="number" id="newWidth" value="800" placeholder="800">
+                            </div>
+                            <div class="input-group">
+                                <label>Calculated Height</label>
+                                <input type="number" id="calcHeight" value="450" readonly>
+                            </div>
+                        </div>
+                        <div class="ratio-display">
+                            Aspect Ratio: <span id="ratioDisplay">16:9</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Target Dimensions Section -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    Pick Target Dimensions
+                </h2>
+                <p class="section-description">Choose the right dimensions based on your image's intended use and display context.</p>
+                
+                <div class="dimensions-guide">
+                    <div class="dimension-card hero">
+                        <div class="card-header">
+                            <h3>Hero Images</h3>
+                            <span class="size-range">1200–1600px</span>
+                        </div>
+                        <div class="card-visual">
+                            <img src="/placeholder.svg?height=200&width=320" alt="Hero image example">
+                        </div>
+                        <div class="card-details">
+                            <p>Large banner images, website headers, and featured content that needs maximum visual impact.</p>
+                            <div class="use-cases">
+                                <span class="use-case">Website Headers</span>
+                                <span class="use-case">Landing Pages</span>
+                                <span class="use-case">Featured Posts</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dimension-card content">
+                        <div class="card-header">
+                            <h3>Content Images</h3>
+                            <span class="size-range">800–1200px</span>
+                        </div>
+                        <div class="card-visual">
+                            <img src="/placeholder.svg?height=160&width=240" alt="Content image example">
+                        </div>
+                        <div class="card-details">
+                            <p>In-article images, blog post visuals, and general content that supports your text.</p>
+                            <div class="use-cases">
+                                <span class="use-case">Blog Posts</span>
+                                <span class="use-case">Articles</span>
+                                <span class="use-case">Galleries</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dimension-card thumbnail">
+                        <div class="card-header">
+                            <h3>Thumbnails</h3>
+                            <span class="size-range">300–600px</span>
+                        </div>
+                        <div class="card-visual">
+                            <img src="/placeholder.svg?height=120&width=160" alt="Thumbnail example">
+                        </div>
+                        <div class="card-details">
+                            <p>Preview images, card layouts, and small visuals that link to larger content.</p>
+                            <div class="use-cases">
+                                <span class="use-case">Card Previews</span>
+                                <span class="use-case">Grid Layouts</span>
+                                <span class="use-case">Social Media</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scaling Quality Section -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                    </svg>
+                    Upscaling vs Downscaling
+                </h2>
+                <p class="section-description">Understanding the quality implications of making images larger or smaller.</p>
+                
+                <div class="scaling-comparison">
+                    <div class="comparison-grid">
+                        <div class="comparison-item downscale">
+                            <div class="comparison-header">
+                                <h3>Downscaling</h3>
+                                <span class="quality-indicator good">✓ Quality Preserved</span>
+                            </div>
+                            <div class="comparison-visual">
+                                <div class="before-after">
+                                    <div class="image-container">
+                                        <img src="/placeholder.svg?height=150&width=200" alt="Original large image">
+                                        <span class="image-label">2000×1500px</span>
+                                    </div>
+                                    <div class="arrow">→</div>
+                                    <div class="image-container">
+                                        <img src="/placeholder.svg?height=120&width=160" alt="Downscaled image">
+                                        <span class="image-label">800×600px</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="comparison-benefits">
+                                <div class="benefit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <polyline points="20,6 9,17 4,12"/>
+                                    </svg>
+                                    Improves sharpness
+                                </div>
+                                <div class="benefit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <polyline points="20,6 9,17 4,12"/>
+                                    </svg>
+                                    Reduces file size
+                                </div>
+                                <div class="benefit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <polyline points="20,6 9,17 4,12"/>
+                                    </svg>
+                                    Faster loading
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-item upscale">
+                            <div class="comparison-header">
+                                <h3>Upscaling</h3>
+                                <span class="quality-indicator warning">⚠ Quality Loss</span>
+                            </div>
+                            <div class="comparison-visual">
+                                <div class="before-after">
+                                    <div class="image-container">
+                                        <img src="/placeholder.svg?height=100&width=150" alt="Small original image">
+                                        <span class="image-label">400×300px</span>
+                                    </div>
+                                    <div class="arrow">→</div>
+                                    <div class="image-container">
+                                        <img src="/placeholder.svg?height=150&width=200" alt="Upscaled image" style="filter: blur(1px);">
+                                        <span class="image-label">1200×900px</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="comparison-drawbacks">
+                                <div class="drawback">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    Introduces blur
+                                </div>
+                                <div class="drawback">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    Pixelation artifacts
+                                </div>
+                                <div class="drawback">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    Larger file size
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pro-tip">
+                        <div class="tip-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="tip-content">
+                            <h4>Pro Tip</h4>
+                            <p>Always start with the highest quality original image available. It's easier to downscale with good results than to upscale without quality loss.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Best Practices Section -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    Resizing Best Practices
+                </h2>
+                
+                <div class="best-practices-grid">
+                    <div class="practice-card">
+                        <div class="practice-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                            </svg>
+                        </div>
+                        <h3>Plan Your Sizes</h3>
+                        <p>Determine all required sizes before starting. Create a sizing strategy for different devices and use cases.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <div class="practice-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 1v6m0 6v6"/>
+                                <path d="M21 12h-6m-6 0H3"/>
+                            </svg>
+                        </div>
+                        <h3>Use Quality Algorithms</h3>
+                        <p>Choose bicubic or Lanczos resampling for best quality. Avoid nearest-neighbor for photographic content.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <div class="practice-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14,2 14,8 20,8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                        </div>
+                        <h3>Test Different Sizes</h3>
+                        <p>Preview your resized images at actual display sizes. What looks good at 100% zoom might not work in context.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <div class="practice-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7,10 12,15 17,10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                        </div>
+                        <h3>Optimize After Resizing</h3>
+                        <p>Apply compression and format optimization after resizing for the best file size to quality ratio.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Related Articles -->
+            <section class="related-articles">
+                <h2 class="section-title">Related Articles</h2>
+                <div class="related-grid">
+                    <a href="/blog/best-practices-image-compression/" class="related-card">
+                        <img src="/placeholder.svg?height=200&width=300" alt="Image compression guide">
+                        <div class="related-content">
+                            <h3>Best Practices for Image Compression</h3>
+                            <p>Learn how to balance file size and quality with advanced compression techniques.</p>
+                        </div>
+                    </a>
+                    
+                    <a href="/blog/understanding-image-formats/" class="related-card">
+                        <img src="/placeholder.svg?height=200&width=300" alt="Image formats guide">
+                        <div class="related-content">
+                            <h3>Understanding Image Formats</h3>
+                            <p>Choose the right format for your images: JPEG, PNG, WebP, and more.</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</article>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/modern-interactions.js' %}"></script>
+<script>
+// Resize Demo Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const widthSlider = document.getElementById('widthSlider');
+    const heightSlider = document.getElementById('heightSlider');
+    const widthValue = document.getElementById('widthValue');
+    const heightValue = document.getElementById('heightValue');
+    const demoImage = document.getElementById('resizeDemo');
+    const aspectLock = document.getElementById('aspectLock');
+    
+    let aspectLocked = true;
+    let originalRatio = 400 / 300;
+    
+    function updateImageSize() {
+        const width = widthSlider.value;
+        const height = heightSlider.value;
+        
+        demoImage.style.width = width + 'px';
+        demoImage.style.height = height + 'px';
+        widthValue.textContent = width;
+        heightValue.textContent = height;
+    }
+    
+    aspectLock.addEventListener('click', function() {
+        aspectLocked = !aspectLocked;
+        this.classList.toggle('active', aspectLocked);
+        
+        if (aspectLocked) {
+            const currentWidth = parseInt(widthSlider.value);
+            const newHeight = Math.round(currentWidth / originalRatio);
+            heightSlider.value = newHeight;
+            updateImageSize();
+        }
+    });
+    
+    widthSlider.addEventListener('input', function() {
+        if (aspectLocked) {
+            const newHeight = Math.round(this.value / originalRatio);
+            heightSlider.value = newHeight;
+        }
+        updateImageSize();
+    });
+    
+    heightSlider.addEventListener('input', function() {
+        if (aspectLocked) {
+            const newWidth = Math.round(this.value * originalRatio);
+            widthSlider.value = newWidth;
+        }
+        updateImageSize();
+    });
+    
+    // Aspect Ratio Calculator
+    const origWidth = document.getElementById('origWidth');
+    const origHeight = document.getElementById('origHeight');
+    const newWidth = document.getElementById('newWidth');
+    const calcHeight = document.getElementById('calcHeight');
+    const ratioDisplay = document.getElementById('ratioDisplay');
+    
+    function calculateAspectRatio() {
+        const oW = parseInt(origWidth.value) || 1;
+        const oH = parseInt(origHeight.value) || 1;
+        const nW = parseInt(newWidth.value) || 1;
+        
+        const ratio = oW / oH;
+        const nH = Math.round(nW / ratio);
+        
+        calcHeight.value = nH;
+        
+        // Calculate and display ratio
+        const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+        const divisor = gcd(oW, oH);
+        const ratioW = oW / divisor;
+        const ratioH = oH / divisor;
+        
+        ratioDisplay.textContent = `${ratioW}:${ratioH}`;
+    }
+    
+    [origWidth, origHeight, newWidth].forEach(input => {
+        input.addEventListener('input', calculateAspectRatio);
+    });
+    
+    calculateAspectRatio();
+});
+</script>
 {% endblock %}

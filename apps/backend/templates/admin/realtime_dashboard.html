@@ -1,0 +1,83 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Real-time Analytics{% endblock %}
+{% block page_title %}Real-time Analytics{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Real-time Stats -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-geist font-semibold text-gray-900">Live Activity</h3>
+            <div class="flex items-center">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                <span class="text-sm text-gray-500">Auto-refreshing every 30 seconds</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="text-3xl font-geist font-bold text-green-600">{{ active_visitors }}</div>
+                <div class="text-sm text-gray-500">Active Visitors</div>
+                <div class="text-xs text-gray-400">Last 30 minutes</div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-3xl font-geist font-bold text-blue-600">{{ recent_views|length }}</div>
+                <div class="text-sm text-gray-500">Recent Page Views</div>
+                <div class="text-xs text-gray-400">Last 30 minutes</div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-3xl font-geist font-bold text-purple-600">{{ active_pages|length }}</div>
+                <div class="text-sm text-gray-500">Active Pages</div>
+                <div class="text-xs text-gray-400">Currently being viewed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Page Views -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Recent Page Views</h3>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for view in recent_views %}
+                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-900">{{ view.page_title }}</div>
+                        <div class="text-xs text-gray-500">{{ view.session.country|default:"Unknown location" }}</div>
+                    </div>
+                    <div class="text-xs text-gray-400">{{ view.timestamp|timesince }} ago</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Active Pages -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Most Active Pages</h3>
+            <div class="space-y-3">
+                {% for page in active_pages %}
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-900">{{ page.page_title }}</div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-500">{{ page.active_users }} active</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh every 30 seconds
+setInterval(function() {
+    location.reload();
+}, 30000);
+</script>
+{% endblock %}

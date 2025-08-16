@@ -1,0 +1,14 @@
+{% if show_ad %}
+<div class="adsense-container" style="text-align: center; margin: 20px 0;">
+    <div style="font-size: 12px; color: #999; margin-bottom: 5px;">Advertisement</div>
+    <ins class="adsbygoogle"
+         style="display:{% if responsive %}block{% else %}inline-block{% endif %}; width:{{ width }}px; height:{{ height }}px"
+         data-ad-client="{{ publisher_id }}"
+         data-ad-slot="{{ slot_id }}"
+         {% if responsive %}data-ad-format="{{ ad_format }}"{% endif %}
+         {% if responsive %}data-full-width-responsive="true"{% endif %}></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+</div>
+{% endif %}

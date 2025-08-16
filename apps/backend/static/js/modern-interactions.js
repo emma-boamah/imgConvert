@@ -152,9 +152,6 @@ document.addEventListener("DOMContentLoaded", () => {
         inputPreview.src = e.target.result
         inputPreview.style.display = "block"
 
-        // Add this to trigger preview after image loads
-        inputPreview.onload = updateOutputPreview;
-
         // Update metadata
         const sizeKB = (file.size / 1024).toFixed(1)
         const sizeMB = (file.size / (1024 * 1024)).toFixed(2)
@@ -182,129 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Output preview functionality
-    let lastPreviewURL = null;
-    let conversionTimeout = null;
-
-    function updateOutputPreview() {
-        const inputImg = document.getElementById('input-preview');
-        const outputImg = document.getElementById('output-preview');
-        const outputMeta = document.getElementById('output-meta');
-        const format = document.getElementById('format').value;
-        const previewContainer = outputImg.closest('.preview-container');
-
-        // Clear any existing timeout
-        if (conversionTimeout) {
-            clearTimeout(conversionTimeout);
-            conversionTimeout = null;
-        }
-
-        // Show loading state
-        previewContainer.classList.add('preview-loading');
-        if (outputMeta) {
-            outputMeta.textContent = 'Generating preview...';
-            outputMeta.style.opacity = '1';
-        }
-
-        // Clear previous preview if exists
-        if (lastPreviewURL) {
-            URL.revokeObjectURL(lastPreviewURL);
-            lastPreviewURL = null;
-        }
-
-        // Get settings
-        const quality = parseInt(document.getElementById('quality').value);
-        const width = document.getElementById('width').value;
-        const height = document.getElementById('height').value;
-        const lockAspect = document.getElementById('lock_aspect').checked;
-
-        // Create canvas for conversion
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        // Calculate dimensions
-        let targetWidth = inputImg.naturalWidth;
-        let targetHeight = inputImg.naturalHeight;
-
-        if (width || height) {
-            if (lockAspect) {
-            const aspect = inputImg.naturalWidth / inputImg.naturalHeight;
-
-            if (width && !height) {
-                targetWidth = parseInt(width);
-                targetHeight = Math.round(targetWidth / aspect);
-            } else if (height && !width) {
-                targetHeight = parseInt(height);
-                targetWidth = Math.round(targetHeight * aspect);
-            } else {
-                targetWidth = parseInt(width);
-                targetHeight = parseInt(height);
-            }
-            } else {
-                targetWidth = width ? parseInt(width) : targetWidth;
-                targetHeight = height ? parseInt(height) : targetHeight;
-            }
-        }
-
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-
-        // Draw image with new dimensions
-        ctx.drawImage(inputImg, 0, 0, targetWidth, targetHeight);
-
-        // Convert to selected format
-        let mimeType;
-        switch(format) {
-            case 'jpeg': mimeType = 'image/jpeg'; break;
-            case 'png': mimeType = 'image/png'; break;
-            case 'webp': mimeType = 'image/webp'; break;
-            default: mimeType = 'image/png';
-        }
-
-        // Generate preview
-        canvas.toBlob(blob => {
-            // Remove loading state
-            previewContainer.classList.remove('preview-loading');
-            
-            if (!blob) {
-                outputMeta.textContent = 'Preview generation failed';
-                outputMeta.style.opacity = '1';
-                return;
-            }
-
-            const url = URL.createObjectURL(blob);
-            lastPreviewURL = url;
-            outputImg.src = url;
-
-            // Update metadata
-            const sizeKB = (blob.size / 1024).toFixed(1);
-            outputMeta.textContent = `${targetWidth}×${targetHeight} • ${sizeKB} KB • ${format.toUpperCase()}`;
-
-            // Show success state briefly
-            previewContainer.classList.add('preview-success');
-                setTimeout(() => {
-                    previewContainer.classList.remove('preview-success');
-                }, 1000);
-            }, mimeType, quality/100);
-        }
-
-        // Add event listeners to call updateOutputPreview when settings change
-        document.addEventListener('DOMContentLoaded', () => {
-        const settingsControls = [
-            'format', 'quality', 'quality-range', 'width', 'height', 'lock_aspect'
-        ];
-        
-        settingsControls.forEach(id => {
-            const element = document.getElementById(id);
-            if (element) {
-            element.addEventListener('input', updateOutputPreview);
-            }
-        });
-        
-        // Update preview when file is loaded
-        document.getElementById('input-preview').addEventListener('load', updateOutputPreview);
-    });
-
   // FAQ accordion enhancement
   document.querySelectorAll(".faq-item").forEach((item) => {
     const summary = item.querySelector(".faq-question")
@@ -316,5 +190,172 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       })
     })
+  })
+
+  // Enhanced blog article interactions
+  const formatData = {
+    jpeg: {
+      size: "245 KB",
+      quality: "Good",
+      transparency: "No",
+      image: "/placeholder.svg?height=300&width=400",
+    },
+    png: {
+      size: "380 KB",
+      quality: "Excellent",
+      transparency: "Yes",
+      image: "/placeholder.svg?height=300&width=400",
+    },
+    webp: {
+      size: "160 KB",
+      quality: "Excellent",
+      transparency: "Yes",
+      image: "/placeholder.svg?height=300&width=400",
+    },
+    avif: {
+      size: "110 KB",
+      quality: "Superior",
+      transparency: "Yes",
+      image: "/placeholder.svg?height=300&width=400",
+    },
+  }
+
+  // Format tab switching
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      // Remove active class from all tabs
+      document.querySelectorAll(".tab-btn").forEach((tab) => tab.classList.remove("active"))
+
+      // Add active class to clicked tab
+      btn.classList.add("active")
+
+      // Update format preview
+      const format = btn.dataset.format
+      const data = formatData[format]
+
+      if (data) {
+        document.getElementById("format-demo-image").src = data.image
+        document.getElementById("format-size").textContent = data.size
+        document.getElementById("format-quality").textContent = data.quality
+        document.getElementById("format-transparency").textContent = data.transparency
+      }
+    })
+  })
+
+  // Interactive compression demo
+  const demoQuality = document.getElementById("demo-quality")
+  const qualityValue = document.getElementById("quality-value")
+  const demoSize = document.getElementById("demo-size")
+
+  if (demoQuality && qualityValue && demoSize) {
+    demoQuality.addEventListener("input", (e) => {
+      const quality = e.target.value
+      qualityValue.textContent = quality
+
+      // Simulate file size changes based on quality
+      const baseSize = 350
+      const calculatedSize = Math.round(baseSize * (quality / 100) * 0.8 + baseSize * 0.2)
+      demoSize.textContent = `${calculatedSize} KB`
+    })
+  }
+
+  // Format card hover effects
+  document.querySelectorAll(".format-card").forEach((card) => {
+    card.addEventListener("mouseenter", () => {
+      card.style.transform = "translateY(-8px) scale(1.02)"
+    })
+
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "translateY(0) scale(1)"
+    })
+  })
+
+  // Quality example interactions
+  document.querySelectorAll(".quality-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      // Remove active state from all items
+      document.querySelectorAll(".quality-item").forEach((qi) => qi.classList.remove("active"))
+
+      // Add active state to clicked item
+      item.classList.add("active")
+
+      // Could update main demo image here
+      const quality = item.dataset.quality
+      console.log(`Selected quality: ${quality}%`)
+    })
+  })
+
+  // Smooth reveal animations for content sections
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: "0px 0px -50px 0px",
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = "1"
+        entry.target.style.transform = "translateY(0)"
+      }
+    })
+  }, observerOptions)
+
+  // Observe all content sections
+  document.querySelectorAll(".content-section").forEach((section) => {
+    section.style.opacity = "0"
+    section.style.transform = "translateY(20px)"
+    section.style.transition = "opacity 0.6s ease, transform 0.6s ease"
+    observer.observe(section)
+  })
+
+  // Enhanced chart animations
+  document.querySelectorAll(".chart-bar .bar").forEach((bar) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Trigger width animation
+            const targetWidth = bar.style.width
+            bar.style.width = "0%"
+            setTimeout(() => {
+              bar.style.width = targetWidth
+            }, 100)
+          }
+        })
+      },
+      { threshold: 0.5 },
+    )
+
+    observer.observe(bar)
+  })
+
+  // Performance bar animations
+  document.querySelectorAll(".performance-visual").forEach((visual) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const qualityBar = visual.querySelector(".quality-bar")
+            const sizeBar = visual.querySelector(".size-bar")
+
+            // Store original heights
+            const qualityHeight = qualityBar.style.height
+            const sizeHeight = sizeBar.style.height
+
+            // Reset and animate
+            qualityBar.style.height = "0%"
+            sizeBar.style.height = "0%"
+
+            setTimeout(() => {
+              qualityBar.style.height = qualityHeight
+              sizeBar.style.height = sizeHeight
+            }, 200)
+          }
+        })
+      },
+      { threshold: 0.5 },
+    )
+
+    observer.observe(visual)
   })
 })

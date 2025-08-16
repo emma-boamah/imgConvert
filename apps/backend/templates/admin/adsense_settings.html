@@ -1,0 +1,143 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}AdSense Settings{% endblock %}
+{% block page_title %}AdSense Configuration{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Success Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="bg-green-50 border border-green-200 rounded-md p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-green-800">{{ message }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- AdSense Configuration -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="mb-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900">AdSense Configuration</h3>
+            <p class="text-sm text-gray-500 mt-1">Configure your Google AdSense settings for monetization</p>
+        </div>
+        
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Publisher ID</label>
+                    {{ form.publisher_id }}
+                    <p class="mt-1 text-sm text-gray-500">Your AdSense publisher ID (ca-pub-xxxxxxxxxx)</p>
+                    {% if form.publisher_id.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.publisher_id.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Ad Unit ID</label>
+                    {{ form.ad_unit_id }}
+                    <p class="mt-1 text-sm text-gray-500">Default ad unit ID for display ads</p>
+                    {% if form.ad_unit_id.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.ad_unit_id.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                <div class="flex items-center">
+                    {{ form.auto_ads_enabled }}
+                    <label class="ml-2 block text-sm text-gray-900">Enable Auto Ads</label>
+                </div>
+                <p class="mt-1 text-sm text-gray-500">Let Google automatically place ads on your site</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Ads.txt Content</label>
+                {{ form.ads_txt_content }}
+                <p class="mt-1 text-sm text-gray-500">{{ form.ads_txt_content.help_text }}</p>
+                {% if form.ads_txt_content.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.ads_txt_content.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                    Save AdSense Settings
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- AdSense Status -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">AdSense Status</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center {% if config.publisher_id %}bg-green-100{% else %}bg-gray-100{% endif %}">
+                    <svg class="w-6 h-6 {% if config.publisher_id %}text-green-600{% else %}text-gray-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">Publisher ID</h4>
+                <p class="text-xs text-gray-500">{% if config.publisher_id %}Configured{% else %}Not Set{% endif %}</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center {% if config.auto_ads_enabled %}bg-blue-100{% else %}bg-gray-100{% endif %}">
+                    <svg class="w-6 h-6 {% if config.auto_ads_enabled %}text-blue-600{% else %}text-gray-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">Auto Ads</h4>
+                <p class="text-xs text-gray-500">{% if config.auto_ads_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center {% if config.ads_txt_content %}bg-purple-100{% else %}bg-gray-100{% endif %}">
+                    <svg class="w-6 h-6 {% if config.ads_txt_content %}text-purple-600{% else %}text-gray-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">Ads.txt</h4>
+                <p class="text-xs text-gray-500">{% if config.ads_txt_content %}Configured{% else %}Not Set{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AdSense Guidelines -->
+    <div class="bg-blue-50 rounded-lg border border-blue-200 p-6">
+        <h3 class="text-lg font-geist font-semibold text-blue-900 mb-4">AdSense Best Practices</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h4 class="text-sm font-medium text-blue-800 mb-2">Content Quality</h4>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li>• Create original, high-quality content</li>
+                    <li>• Ensure content is valuable to users</li>
+                    <li>• Update content regularly</li>
+                    <li>• Follow Google's content policies</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-sm font-medium text-blue-800 mb-2">Ad Placement</h4>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li>• Don't place ads above the fold excessively</li>
+                    <li>• Ensure ads don't interfere with navigation</li>
+                    <li>• Use responsive ad units</li>
+                    <li>• Monitor ad performance regularly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -11,10 +11,8 @@ from django.http import HttpResponse, HttpRequest
 from django.shortcuts import render
 from django.utils.text import slugify
 from .services import convert_image_bytes, HEIF_SUPPORTED, FORMAT_MAP
-
-
-
-from .services import convert_image_bytes
+from .templatetags.adsense_tags import *
+from .content_models import AdSenseSettings
 
 def index(request: HttpRequest):
     # Supported output formats; AVIF will gracefully fall back if not supported at runtime
@@ -202,7 +200,18 @@ def test_heif_support(request):
     except Exception as e:
         return HttpResponse(f"HEIF test failed: {str(e)}", status=500)
     
-    # --------- Content pages for AdSense compliance ---------
+def ads_txt(request):
+    """Serve ads.txt file for AdSense compliance"""
+    config = AdSenseSettings.get_config()
+    
+    if not config.ads_txt_content:
+        return HttpResponse("", content_type="text/plain", status=404)
+    
+    response = HttpResponse(config.ads_txt_content, content_type="text/plain")
+    response['Cache-Control'] = 'public, max-age=86400'  # Cache for 24 hours
+    return response
+
+# --------- Content pages for AdSense compliance ---------
 
 BLOG_ARTICLES = [
     {

@@ -22,7 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libdav1d-dev \
     # Cairo for SVG support
     libcairo2-dev \
-    libgdk-pixbuf2.0-dev \
+    libgdk-pixbuf-xlib-2.0-dev \
     libffi-dev \
     # HEIC encoder tools
     heif-gdk-pixbuf \

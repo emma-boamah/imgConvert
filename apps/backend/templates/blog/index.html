@@ -1,10 +1,129 @@
 {% extends "base.html" %}
-{% block title %}{{ title }} — ImgConvert{% endblock %}
+{% load adsense_tags %}
+
+{% block title %}ImgConvert Blog — Visual Tutorials on Image Conversion{% endblock %}
+
 {% block content %}
-<section class="container mt-xl">
-  <article class="blog-post">
-    <h1>{{ title }}</h1>
-    {% block blog_content %}{% endblock %}
-  </article>
+<!-- Enhanced hero section with visual elements for image lovers -->
+<section class="blog-hero">
+  <div class="blog-hero-content">
+    <h1 class="blog-hero-title">Visual Image Conversion Tutorials</h1>
+    <p class="blog-hero-description">
+      Discover the art and science of image optimization through stunning visual guides, 
+      interactive examples, and expert techniques that make complex concepts crystal clear.
+    </p>
+    
+    <!-- Interactive preview showcase -->
+    <div class="compression-demo">
+      <div class="demo-controls">
+        <label>See the difference quality makes:</label>
+      </div>
+      <div class="demo-preview">
+        <img src="/placeholder.svg?height=200&width=300" alt="Image quality comparison" id="demo-image">
+        <div class="demo-stats">
+          <span>Original: 2.4MB</span>
+          <span>Optimized: 180KB</span>
+          <span>Quality: 85%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Added AdSense display ad after hero section -->
+{% adsense_display_ad %}
+
+<!-- Enhanced blog content section with image-focused layout -->
+<section class="blog-content">
+  <div class="lead-text">
+    Every image tells a story. Learn how to preserve that story while optimizing for the web 
+    through our comprehensive visual tutorials and hands-on examples.
+  </div>
+
+  <!-- Visual article grid instead of simple list -->
+  <div class="image-grid">
+    {% for article in articles %}
+      <a href="{% url 'converter:blog_article' article.slug %}" class="image-card-link">
+        <article class="image-card">
+          <!-- Added featured image for each article -->
+          <img src="/placeholder.svg?height=250&width=400" 
+               alt="{{ article.title }}" 
+               loading="lazy">
+          
+          <div class="image-overlay">
+            <div class="image-meta">
+              <span class="format-badge jpeg">Tutorial</span>
+              <span class="format-badge">{{ article.read_time|default:"5 min" }}</span>
+            </div>
+            
+            <div class="card-content">
+              <h3 class="card-title">{{ article.title }}</h3>
+              <p class="card-summary">{{ article.summary }}</p>
+              
+              <!-- Added visual indicators for image-focused content -->
+              <div class="card-features">
+                <span class="feature-tag">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  </svg>
+                  Visual Examples
+                </span>
+                <span class="feature-tag">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 11H7v6h2v-6zm4 0h-2v6h2v-6zm4 0h-2v6h2v-6zM4 3v2h16V3H4zm0 16h16v2H4v-2z"/>
+                  </svg>
+                  Step-by-Step
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </a>
+      
+      <!-- Added in-article ad after every 2nd article -->
+      {% if forloop.counter0|divisibleby:2 and not forloop.last %}
+        {% adsense_in_article_ad %}
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Added featured formats section for visual appeal -->
+  <div class="content-section">
+    <h2>Popular Image Formats</h2>
+    <div class="format-comparison">
+      <div class="format-card">
+        <span class="format-icon">🖼️</span>
+        <h3>JPEG</h3>
+        <p>Perfect for photos with rich colors and gradients. Learn compression techniques.</p>
+        <div class="format-stats">
+          <span>Lossy compression</span>
+          <span>Small file sizes</span>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <span class="format-icon">🎨</span>
+        <h3>PNG</h3>
+        <p>Ideal for graphics with transparency and sharp edges. Master lossless optimization.</p>
+        <div class="format-stats">
+          <span>Lossless compression</span>
+          <span>Transparency support</span>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <span class="format-icon">⚡</span>
+        <h3>WebP</h3>
+        <p>Modern format offering superior compression. Discover next-gen optimization.</p>
+        <div class="format-stats">
+          <span>30% smaller files</span>
+          <span>Modern browsers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Added sidebar ad at the end of content -->
+  {% adsense_sidebar_ad %}
 </section>
 {% endblock %}

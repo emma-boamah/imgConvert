@@ -1,4 +1,5 @@
 {% load static %}
+{% load adsense_tags %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,8 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/modern-styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/blog-enhancements.css' %}">
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.2.2/dist/heic2any.min.js"></script>
+
+  <!-- Added AdSense integration -->
+  {% adsense_head_code %}
+  {% google_analytics_code %}
 </head>
 <body>
   <header class="site-header">
@@ -39,6 +46,11 @@
         <a href="{% url 'converter:terms' %}">Terms</a>
       </nav>
     </div>
+
+    <!-- Added AdSense compliance notice -->
+    {% if adsense_enabled %}
+      {% adsense_compliance_notice %}
+    {% endif %}
   </footer>
 
   <script src="{% static 'js/modern-interactions.js' %}"></script>

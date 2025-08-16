@@ -1,0 +1,245 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Traffic Analytics{% endblock %}
+{% block page_title %}Traffic Analytics{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Analytics Controls -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-geist font-semibold text-gray-900">Analytics Period</h3>
+            <div class="flex items-center space-x-4">
+                <div class="flex space-x-2">
+                    <a href="?days=7" class="px-3 py-2 text-sm font-medium rounded-md {% if days == 7 %}bg-blue-100 text-blue-700{% else %}text-gray-700 hover:bg-gray-100{% endif %}">7 days</a>
+                    <a href="?days=30" class="px-3 py-2 text-sm font-medium rounded-md {% if days == 30 %}bg-blue-100 text-blue-700{% else %}text-gray-700 hover:bg-gray-100{% endif %}">30 days</a>
+                    <a href="?days=90" class="px-3 py-2 text-sm font-medium rounded-md {% if days == 90 %}bg-blue-100 text-blue-700{% else %}text-gray-700 hover:bg-gray-100{% endif %}">90 days</a>
+                </div>
+                <div class="flex space-x-2">
+                    <a href="{% url 'admin_panel:realtime_dashboard' %}" class="px-3 py-2 text-sm font-medium text-green-700 bg-green-100 rounded-md hover:bg-green-200">Real-time</a>
+                    <a href="{% url 'admin_panel:export_analytics' %}?days={{ days }}&type=visitors" class="px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Export</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500">Total Visitors</p>
+                    <p class="text-2xl font-geist font-bold text-gray-900">{{ metrics.total_visitors }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-md flex items-center justify-center">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500">Bounce Rate</p>
+                    <p class="text-2xl font-geist font-bold text-gray-900">{{ metrics.bounce_rate }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-purple-100 rounded-md flex items-center justify-center">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500">Avg. Pages/Session</p>
+                    <p class="text-2xl font-geist font-bold text-gray-900">{{ metrics.avg_pages_per_session }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-orange-100 rounded-md flex items-center justify-center">
+                        <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500">Conversion Rate</p>
+                    <p class="text-2xl font-geist font-bold text-gray-900">{{ metrics.conversion_rate }}%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Traffic Chart -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Traffic Trends</h3>
+            <canvas id="trafficChart" width="400" height="200"></canvas>
+        </div>
+
+        <!-- Traffic Sources -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Traffic Sources</h3>
+            <canvas id="sourcesChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Geographic Data -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Top Countries -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Top Countries</h3>
+            <div class="space-y-3">
+                {% for country in countries %}
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <span class="text-sm font-medium text-gray-900">{{ country.country|default:"Unknown" }}</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900">{{ country.visitors }} visitors</div>
+                        <div class="text-xs text-gray-500">{{ country.page_views }} page views</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Device Analytics -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Device Breakdown</h3>
+            <div class="grid grid-cols-2 gap-4">
+                {% for device, count in device_analytics.devices.items %}
+                <div class="text-center">
+                    <div class="text-2xl font-geist font-bold text-gray-900">{{ count }}</div>
+                    <div class="text-sm text-gray-500">{{ device }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-6">
+                <h4 class="text-sm font-medium text-gray-700 mb-3">Browser Usage</h4>
+                <div class="space-y-2">
+                    {% for browser, count in device_analytics.browsers.items %}
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-600">{{ browser }}</span>
+                        <span class="text-sm font-medium text-gray-900">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Performance -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-geist font-semibold text-gray-900 mb-4">Page Performance</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Page</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Views</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unique Visitors</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for page in page_performance.popular_pages %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ page.page_title }}</div>
+                            <div class="text-sm text-gray-500">{{ page.page_url|truncatechars:50 }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ page.views }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ page.unique_visitors }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Fetch and render traffic trends chart
+fetch('{% url "admin_panel:analytics_api" %}?days={{ days }}&type=daily')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('trafficChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.daily_data.map(d => d.date),
+                datasets: [{
+                    label: 'Visitors',
+                    data: data.daily_data.map(d => d.visitors),
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Page Views',
+                    data: data.daily_data.map(d => d.page_views),
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Conversions',
+                    data: data.daily_data.map(d => d.conversions),
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+
+// Render traffic sources pie chart
+const sourcesCtx = document.getElementById('sourcesChart').getContext('2d');
+new Chart(sourcesCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for source, count in traffic_sources.traffic_sources.items %}'{{ source }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for source, count in traffic_sources.traffic_sources.items %}{{ count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

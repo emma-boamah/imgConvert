@@ -1,0 +1,74 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Create Article{% endblock %}
+{% block page_title %}Create New Article{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.title.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Slug</label>
+                    {{ form.slug }}
+                    {% if form.slug.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.slug.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Summary</label>
+                {{ form.summary }}
+                {% if form.summary.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.summary.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Content</label>
+                {{ form.content }}
+                <p class="mt-1 text-sm text-gray-500">HTML content for the article body</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Template Name</label>
+                    {{ form.template_name }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Meta Description</label>
+                    {{ form.meta_description }}
+                    <p class="mt-1 text-sm text-gray-500">SEO description (160 chars max)</p>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Keywords</label>
+                {{ form.keywords }}
+                <p class="mt-1 text-sm text-gray-500">Comma-separated keywords for SEO</p>
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <a href="{% url 'admin_panel:content_management' %}" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                    Create Article
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

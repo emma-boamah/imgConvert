@@ -1,17 +1,383 @@
-{% extends "index.html" %}
+{% extends "base.html" %}
 {% block title %}Understanding Image Formats — ImgConvert{% endblock %}
-{% block blog_content %}
-<p>Different image formats serve different purposes. Understanding when to use each format helps optimize both quality and file size.</p>
+{% block content %}
+<!-- Added interactive format comparison hero -->
+<div class="blog-hero">
+  <div class="blog-hero-content">
+    <div class="hero-badge">
+      <span class="badge-icon">🎨</span>
+      Format Guide
+    </div>
+    <h1 class="blog-hero-title">Understanding <span class="gradient-text">Image Formats</span></h1>
+    <p class="blog-hero-description">Master the differences between JPEG, PNG, WebP, and AVIF to choose the perfect format for every situation.</p>
+  </div>
+  <div class="format-selector">
+    <div class="selector-tabs">
+      <button class="tab-btn active" data-format="jpeg">JPEG</button>
+      <button class="tab-btn" data-format="png">PNG</button>
+      <button class="tab-btn" data-format="webp">WebP</button>
+      <button class="tab-btn" data-format="avif">AVIF</button>
+    </div>
+    <div class="format-preview">
+      <img id="format-demo-image" src="/placeholder.svg?height=300&width=400" alt="Format Demo">
+      <div class="format-info">
+        <div class="info-item">
+          <span class="info-label">File Size:</span>
+          <span id="format-size" class="info-value">245 KB</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Quality:</span>
+          <span id="format-quality" class="info-value">Excellent</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Transparency:</span>
+          <span id="format-transparency" class="info-value">No</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<h2>JPEG - The Universal Standard</h2>
-<p>Best for photographs and complex images with many colors. Lossy compression means smaller files but some quality loss.</p>
+<div class="blog-content">
+  <p class="lead-text">Different image formats serve different purposes. Understanding when to use each format helps optimize both quality and file size for your specific needs.</p>
 
-<h2>PNG - Transparency and Graphics</h2>
-<p>Perfect for logos, graphics, and images requiring transparency. Lossless compression preserves all image data.</p>
+  <!-- Enhanced JPEG section with visual examples -->
+  <section class="content-section">
+    <div class="format-header">
+      <div class="format-icon-large">📸</div>
+      <div>
+        <h2>JPEG - The Universal Standard</h2>
+        <div class="format-badge jpeg">Most Popular</div>
+      </div>
+    </div>
+    
+    <p>Best for photographs and complex images with many colors. Lossy compression means smaller files but some quality loss.</p>
+    
+    <div class="format-details">
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3>✅ Perfect For</h3>
+          <ul>
+            <li>Photographs</li>
+            <li>Complex images</li>
+            <li>Images with gradients</li>
+            <li>Web galleries</li>
+          </ul>
+        </div>
+        
+        <div class="detail-card">
+          <h3>❌ Avoid For</h3>
+          <ul>
+            <li>Images with transparency</li>
+            <li>Simple graphics</li>
+            <li>Text-heavy images</li>
+            <li>Images requiring lossless quality</li>
+          </ul>
+        </div>
+        
+        <div class="detail-card">
+          <h3>📊 Specifications</h3>
+          <ul>
+            <li>Compression: Lossy</li>
+            <li>Colors: 16.7 million</li>
+            <li>Transparency: No</li>
+            <li>Animation: No</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="example-showcase">
+        <h3>JPEG in Action</h3>
+        <div class="example-grid">
+          <div class="example-item">
+            <img src="/placeholder.svg?height=200&width=300" alt="JPEG Landscape">
+            <div class="example-info">
+              <span class="example-type">Landscape Photo</span>
+              <span class="example-size">280 KB</span>
+            </div>
+          </div>
+          <div class="example-item">
+            <img src="/placeholder.svg?height=200&width=300" alt="JPEG Portrait">
+            <div class="example-info">
+              <span class="example-type">Portrait Photo</span>
+              <span class="example-size">195 KB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<h2>WebP - Modern Efficiency</h2>
-<p>Google's format offering better compression than JPEG and PNG while supporting transparency and animation.</p>
+  <!-- Enhanced PNG section -->
+  <section class="content-section">
+    <div class="format-header">
+      <div class="format-icon-large">🎯</div>
+      <div>
+        <h2>PNG - Transparency and Graphics</h2>
+        <div class="format-badge png">Lossless</div>
+      </div>
+    </div>
+    
+    <p>Perfect for logos, graphics, and images requiring transparency. Lossless compression preserves all image data.</p>
+    
+    <div class="format-details">
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3>✅ Perfect For</h3>
+          <ul>
+            <li>Logos and icons</li>
+            <li>Graphics with transparency</li>
+            <li>Screenshots</li>
+            <li>Simple illustrations</li>
+          </ul>
+        </div>
+        
+        <div class="detail-card">
+          <h3>❌ Avoid For</h3>
+          <ul>
+            <li>Large photographs</li>
+            <li>Complex images</li>
+            <li>Images with many colors</li>
+            <li>Web galleries</li>
+          </ul>
+        </div>
+        
+        <div class="detail-card">
+          <h3>📊 Specifications</h3>
+          <ul>
+            <li>Compression: Lossless</li>
+            <li>Colors: 16.7 million + alpha</li>
+            <li>Transparency: Yes</li>
+            <li>Animation: No</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="transparency-demo">
+        <h3>Transparency Showcase</h3>
+        <div class="transparency-examples">
+          <div class="transparency-item">
+            <div class="checkered-bg">
+              <img src="/placeholder.svg?height=150&width=150" alt="Transparent Logo">
+            </div>
+            <span>Logo with Transparency</span>
+          </div>
+          <div class="transparency-item">
+            <div class="checkered-bg">
+              <img src="/placeholder.svg?height=150&width=150" alt="Transparent Icon">
+            </div>
+            <span>Icon with Alpha Channel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<h2>AVIF - Next Generation</h2>
-<p>The newest format with superior compression and quality. Growing browser support makes it increasingly viable.</p>
+  <!-- Enhanced WebP section -->
+  <section class="content-section">
+    <div class="format-header">
+      <div class="format-icon-large">🚀</div>
+      <div>
+        <h2>WebP - Modern Efficiency</h2>
+        <div class="format-badge webp">Google's Choice</div>
+      </div>
+    </div>
+    
+    <p>Google's format offering better compression than JPEG and PNG while supporting transparency and animation.</p>
+    
+    <div class="format-details">
+      <div class="comparison-chart">
+        <h3>WebP vs Traditional Formats</h3>
+        <div class="chart-container">
+          <div class="chart-item">
+            <div class="chart-bar">
+              <div class="bar jpeg-bar" style="width: 100%"></div>
+              <span class="bar-label">JPEG: 245 KB</span>
+            </div>
+          </div>
+          <div class="chart-item">
+            <div class="chart-bar">
+              <div class="bar png-bar" style="width: 120%"></div>
+              <span class="bar-label">PNG: 295 KB</span>
+            </div>
+          </div>
+          <div class="chart-item">
+            <div class="chart-bar">
+              <div class="bar webp-bar" style="width: 65%"></div>
+              <span class="bar-label">WebP: 160 KB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="browser-support">
+        <h3>Browser Support</h3>
+        <div class="support-grid">
+          <div class="support-item supported">
+            <span class="browser-icon">🌐</span>
+            <span>Chrome 23+</span>
+            <span class="support-status">✅</span>
+          </div>
+          <div class="support-item supported">
+            <span class="browser-icon">🦊</span>
+            <span>Firefox 65+</span>
+            <span class="support-status">✅</span>
+          </div>
+          <div class="support-item supported">
+            <span class="browser-icon">🧭</span>
+            <span>Safari 14+</span>
+            <span class="support-status">✅</span>
+          </div>
+          <div class="support-item supported">
+            <span class="browser-icon">📱</span>
+            <span>Mobile</span>
+            <span class="support-status">✅</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enhanced AVIF section -->
+  <section class="content-section">
+    <div class="format-header">
+      <div class="format-icon-large">⚡</div>
+      <div>
+        <h2>AVIF - Next Generation</h2>
+        <div class="format-badge avif">Cutting Edge</div>
+      </div>
+    </div>
+    
+    <p>The newest format with superior compression and quality. Growing browser support makes it increasingly viable.</p>
+    
+    <div class="format-details">
+      <div class="performance-comparison">
+        <h3>Compression Performance</h3>
+        <div class="performance-chart">
+          <div class="performance-item">
+            <div class="performance-visual">
+              <div class="quality-bar" style="height: 85%"></div>
+              <div class="size-bar" style="height: 100%"></div>
+            </div>
+            <div class="performance-labels">
+              <span class="format-name">JPEG</span>
+              <span class="quality-label">Quality: 85%</span>
+              <span class="size-label">Size: 245 KB</span>
+            </div>
+          </div>
+          
+          <div class="performance-item">
+            <div class="performance-visual">
+              <div class="quality-bar" style="height: 95%"></div>
+              <div class="size-bar" style="height: 45%"></div>
+            </div>
+            <div class="performance-labels">
+              <span class="format-name">AVIF</span>
+              <span class="quality-label">Quality: 95%</span>
+              <span class="size-label">Size: 110 KB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="adoption-timeline">
+        <h3>Adoption Status</h3>
+        <div class="timeline-items">
+          <div class="timeline-item completed">
+            <span class="timeline-year">2020</span>
+            <span class="timeline-event">Chrome Support</span>
+          </div>
+          <div class="timeline-item completed">
+            <span class="timeline-year">2021</span>
+            <span class="timeline-event">Firefox Support</span>
+          </div>
+          <div class="timeline-item current">
+            <span class="timeline-year">2024</span>
+            <span class="timeline-event">Growing Adoption</span>
+          </div>
+          <div class="timeline-item future">
+            <span class="timeline-year">2025</span>
+            <span class="timeline-event">Mainstream Ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Format decision flowchart -->
+  <section class="content-section">
+    <h2>Choose the Right Format</h2>
+    <p>Use this interactive decision tree to select the optimal format for your specific use case.</p>
+    
+    <div class="decision-flowchart">
+      <div class="decision-start">
+        <div class="decision-node start-node">
+          <span>What type of image?</span>
+        </div>
+      </div>
+      
+      <div class="decision-branches">
+        <div class="decision-branch">
+          <div class="decision-node">
+            <span>📸 Photograph</span>
+          </div>
+          <div class="decision-result">
+            <div class="result-options">
+              <div class="result-option primary">
+                <span class="format-badge webp">WebP</span>
+                <span>Best choice</span>
+              </div>
+              <div class="result-option secondary">
+                <span class="format-badge jpeg">JPEG</span>
+                <span>Fallback</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="decision-branch">
+          <div class="decision-node">
+            <span>🎨 Logo/Graphic</span>
+          </div>
+          <div class="decision-result">
+            <div class="result-options">
+              <div class="result-option primary">
+                <span class="format-badge png">PNG</span>
+                <span>With transparency</span>
+              </div>
+              <div class="result-option secondary">
+                <span class="format-badge webp">WebP</span>
+                <span>Modern browsers</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Added related articles section -->
+<div class="related-articles">
+  <h2>Continue Learning</h2>
+  <div class="related-grid">
+    <a href="/best_practices_image_compression" class="related-card">
+      <img src="/placeholder.svg?height=200&width=300" alt="Compression Guide">
+      <div class="related-content">
+        <h3>Best Practices for Image Compression</h3>
+        <p>Master the art of balancing file size with visual quality.</p>
+        <span class="read-time">6 min read</span>
+      </div>
+    </a>
+    
+    <a href="/when_to_resize_images" class="related-card">
+      <img src="/placeholder.svg?height=200&width=300" alt="Resizing Guide">
+      <div class="related-content">
+        <h3>When to Resize Images</h3>
+        <p>Learn optimal sizing strategies for web, print, and mobile.</p>
+        <span class="read-time">4 min read</span>
+      </div>
+    </a>
+  </div>
+</div>
 {% endblock %}
