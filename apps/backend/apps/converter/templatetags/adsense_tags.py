@@ -1,6 +1,6 @@
 from django import template
 from django.utils.safestring import mark_safe
-from ..content_models import AdSenseSettings, SiteSettings
+from apps.admin_panel.models import AdSenseSettings
 from django.db.utils import OperationalError, ProgrammingError
 
 register = template.Library()
@@ -31,7 +31,7 @@ def adsense_head_code():
         ''')
 
 @register.inclusion_tag('adsense/display_ad.html')
-def adsense_display_ad(slot_id, width=320, height=100, responsive=True, ad_format="auto"):
+def adsense_display_ad(slot_id=None, width=320, height=100, responsive=True, ad_format="auto"):
     """Display an AdSense ad unit"""
     try:
         config = AdSenseSettings.get_config()
@@ -88,14 +88,10 @@ def adsense_sidebar_ad(slot_id=None):
 @register.simple_tag
 def google_analytics_code():
     """Insert Google Analytics tracking code"""
-    try:
-        ga_id = SiteSettings.get_setting('google_analytics_id')
-    except (OperationalError, ProgrammingError):
-        ga_id = ''
-    
+    import os
+    ga_id = os.getenv('GOOGLE_ANALYTICS_ID', '')
     if not ga_id:
         return ""
-    
     return mark_safe(f'''
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>

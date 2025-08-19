@@ -6,7 +6,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'apps.converter',
-    'apps.admin',  # Added admin app to INSTALLED_APPS
+    'apps.admin_panel',  # Added admin app to INSTALLED_APPS
 ]
 
 MIDDLEWARE = [
@@ -17,7 +17,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'apps.admin.middleware.VisitorTrackingMiddleware',  # Updated middleware path
+    'apps.admin_panel.middleware.VisitorTrackingMiddleware',  # Updated middleware path
 ]
 
 TEMPLATES = [
@@ -31,7 +31,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'apps.admin.context_processors.site_settings',  # Updated context processor path
+                'apps.admin_panel.context_processors.site_settings',  # Updated context processor path
             ],
         },
     },

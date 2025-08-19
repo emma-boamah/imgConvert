@@ -19,5 +19,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("panel/", include(("apps.admin_panel.urls", "admin_panel"), namespace="admin_panel")),
     path("", include(("apps.converter.urls", "converter"), namespace="converter")),
 ]

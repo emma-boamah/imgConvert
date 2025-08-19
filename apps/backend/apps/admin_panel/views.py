@@ -8,7 +8,7 @@ from datetime import timedelta
 from .models import VisitorSession, PageView, ConversionEvent, AdminActivity
 import json
 from .forms import BlogArticleForm, AdSenseSettingsForm, SiteSettingsForm
-from ..converter.content_models import BlogArticle, SiteSettings, AdSenseSettings
+from ..converter.content_models import BlogArticle
 from django.contrib import messages
 from django.shortcuts import get_object_or_404
 import os
@@ -83,10 +83,6 @@ def content_management(request):
     """Enhanced content management interface"""
     # Get all blog articles from database
     articles = BlogArticle.objects.all()
-    
-    # Get legacy articles from views.py for migration
-    from .views import BLOG_ARTICLES as legacy_articles
-    
     if request.method == 'POST':
         # Log admin activity
         AdminActivity.objects.create(
@@ -95,10 +91,8 @@ def content_management(request):
             description=f"Updated content: {request.POST.get('action', 'unknown')}",
             ip_address=request.META.get('REMOTE_ADDR', ''),
         )
-    
     context = {
         'articles': articles,
-        'legacy_articles': legacy_articles,
         'total_articles': articles.count(),
     }
     
@@ -134,7 +128,7 @@ def create_article(request):
     else:
         form = BlogArticleForm()
     
-    return render(request, 'admin/create_article.html', {'form': form})
+    return render(request, 'admin_panel/create_article.html', {'form': form})
 
 @staff_member_required
 def edit_article(request, article_id):
@@ -174,7 +168,7 @@ def edit_article(request, article_id):
             'keywords': article.keywords,
         })
     
-    return render(request, 'admin/edit_article.html', {'form': form, 'article': article})
+    return render(request, 'adminpanel/edit_article.html', {'form': form, 'article': article})
 
 @staff_member_required
 def delete_article(request, article_id):
@@ -196,7 +190,7 @@ def delete_article(request, article_id):
         messages.success(request, f'Article "{title}" deleted successfully!')
         return redirect('admin_panel:content_management')
     
-    return render(request, 'admin/delete_article.html', {'article': article})
+    return render(request, 'admin_panel/delete_article.html', {'article': article})
 
 @staff_member_required
 def adsense_settings(request):
@@ -237,7 +231,7 @@ def adsense_settings(request):
             'ads_txt_content': config.ads_txt_content,
         })
     
-    return render(request, 'admin/adsense_settings.html', {'form': form, 'config': config})
+    return render(request, 'admin_panel/adsense_settings.html', {'form': form, 'config': config})
 
 @staff_member_required
 def site_settings(request):
@@ -265,7 +259,7 @@ def site_settings(request):
             'google_analytics_id': SiteSettings.get_setting('google_analytics_id', ''),
         })
     
-    return render(request, 'admin/site_settings.html', {'form': form})
+    return render(request, 'admin_panel/site_settings.html', {'form': form})
 
 @staff_member_required
 def traffic_analytics(request):
@@ -289,7 +283,7 @@ def traffic_analytics(request):
         'device_analytics': device_analytics,
     }
     
-    return render(request, 'admin/traffic_analytics.html', context)
+    return render(request, 'admin_panel/traffic_analytics.html', context)
 
 @staff_member_required
 def real_time_dashboard(request):
@@ -302,7 +296,7 @@ def real_time_dashboard(request):
         'active_pages': realtime_data['active_pages'],
     }
     
-    return render(request, 'admin/realtime_dashboard.html', context)
+    return render(request, 'admin_panel/realtime_dashboard.html', context)
 
 @staff_member_required
 def export_analytics(request):

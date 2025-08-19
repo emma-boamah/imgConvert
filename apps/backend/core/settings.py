@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.converter",
+    "apps.admin_panel",
 ]
 
 MIDDLEWARE = [
@@ -41,6 +42,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.admin_panel.context_processors.adsense_context",
+                "apps.admin_panel.context_processors.analytics_context",
             ],
         },
     },

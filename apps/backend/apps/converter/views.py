@@ -12,7 +12,7 @@ from django.shortcuts import render
 from django.utils.text import slugify
 from .services import convert_image_bytes, HEIF_SUPPORTED, FORMAT_MAP
 from .templatetags.adsense_tags import *
-from .content_models import AdSenseSettings
+from apps.admin_panel.models import AdSenseSettings
 
 def index(request: HttpRequest):
     # Supported output formats; AVIF will gracefully fall back if not supported at runtime
