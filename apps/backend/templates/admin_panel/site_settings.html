@@ -1,0 +1,193 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Site Settings{% endblock %}
+
+{% block content %}
+<style>
+    .settings-icon {
+        width: 1.25rem !important;
+        height: 1.25rem !important;
+        min-width: 1.25rem !important;
+        min-height: 1.25rem !important;
+        max-width: 1.25rem !important;
+        max-height: 1.25rem !important;
+        vertical-align: middle;
+    }
+</style>
+<div class="max-w-4xl mx-auto p-6">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-foreground font-geist">Site Settings</h1>
+        <p class="text-muted-foreground mt-2 font-manrope">Configure your website's basic information and preferences</p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="settings-alert {% if message.tags == 'success' %}settings-alert-success{% else %}settings-alert-error{% endif %}">
+                <div class="flex items-center">
+                    {% if message.tags == 'success' %}
+                        <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    {% else %}
+                        <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    {% endif %}
+                    <span class="font-medium">{{ message }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" class="space-y-8">
+        {% csrf_token %}
+        
+        <!-- Basic Information Section -->
+        <div class="settings-card">
+            <div class="settings-section">
+                <h2 class="settings-section-title flex items-center">
+                    <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Basic Information
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="settings-form-group">
+                        <label for="site_name" class="settings-label">Site Name</label>
+                        <input type="text" id="site_name" name="site_name" class="settings-input" 
+                               value="{{ form.site_name.value|default:'' }}" placeholder="Your Website Name">
+                        <p class="settings-help-text">The name of your website that appears in the browser title</p>
+                    </div>
+                    
+                    <div class="settings-form-group">
+                        <label for="site_tagline" class="settings-label">Site Tagline</label>
+                        <input type="text" id="site_tagline" name="site_tagline" class="settings-input" 
+                               value="{{ form.site_tagline.value|default:'' }}" placeholder="Your site's tagline">
+                        <p class="settings-help-text">A brief description of your website</p>
+                    </div>
+                </div>
+                
+                <div class="settings-form-group">
+                    <label for="site_description" class="settings-label">Site Description</label>
+                    <textarea id="site_description" name="site_description" class="settings-textarea" 
+                              placeholder="Describe your website...">{{ form.site_description.value|default:'' }}</textarea>
+                    <p class="settings-help-text">This description is used for SEO and social media sharing</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Settings Section -->
+        <div class="settings-card">
+            <div class="settings-section">
+                <h2 class="settings-section-title flex items-center">
+                    <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    SEO Settings
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="settings-form-group">
+                        <label for="meta_keywords" class="settings-label">Meta Keywords</label>
+                        <input type="text" id="meta_keywords" name="meta_keywords" class="settings-input" 
+                               value="{{ form.meta_keywords.value|default:'' }}" placeholder="keyword1, keyword2, keyword3">
+                        <p class="settings-help-text">Comma-separated keywords for search engines</p>
+                    </div>
+                    
+                    <div class="settings-form-group">
+                        <label for="google_analytics_id" class="settings-label">Google Analytics ID</label>
+                        <input type="text" id="google_analytics_id" name="google_analytics_id" class="settings-input" 
+                               value="{{ form.google_analytics_id.value|default:'' }}" placeholder="GA-XXXXXXXXX-X">
+                        <p class="settings-help-text">Your Google Analytics tracking ID</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Section -->
+        <div class="settings-card">
+            <div class="settings-section">
+                <h2 class="settings-section-title flex items-center">
+                    <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    Contact Information
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="settings-form-group">
+                        <label for="contact_email" class="settings-label">Contact Email</label>
+                        <input type="email" id="contact_email" name="contact_email" class="settings-input" 
+                               value="{{ form.contact_email.value|default:'' }}" placeholder="contact@yoursite.com">
+                        <p class="settings-help-text">Primary contact email for your website</p>
+                    </div>
+                    
+                    <div class="settings-form-group">
+                        <label for="support_email" class="settings-label">Support Email</label>
+                        <input type="email" id="support_email" name="support_email" class="settings-input" 
+                               value="{{ form.support_email.value|default:'' }}" placeholder="support@yoursite.com">
+                        <p class="settings-help-text">Email for customer support inquiries</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- General Preferences Section -->
+        <div class="settings-card">
+            <div class="settings-section">
+                <h2 class="settings-section-title flex items-center">
+                    <svg class="settings-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    General Preferences
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="settings-form-group">
+                        <label for="timezone" class="settings-label">Timezone</label>
+                        <select id="timezone" name="timezone" class="settings-input">
+                            <option value="UTC">UTC</option>
+                            <option value="America/New_York">Eastern Time</option>
+                            <option value="America/Chicago">Central Time</option>
+                            <option value="America/Denver">Mountain Time</option>
+                            <option value="America/Los_Angeles">Pacific Time</option>
+                        </select>
+                        <p class="settings-help-text">Default timezone for your website</p>
+                    </div>
+                    
+                    <div class="settings-form-group">
+                        <label for="maintenance_mode" class="settings-label">Maintenance Mode</label>
+                        <div class="flex items-center mt-2">
+                            <input type="checkbox" id="maintenance_mode" name="maintenance_mode" 
+                                   class="w-4 h-4 text-primary bg-input border-border rounded focus:ring-ring focus:ring-2"
+                                   {% if form.maintenance_mode.value %}checked{% endif %}>
+                            <label for="maintenance_mode" class="ml-2 text-sm text-foreground">Enable maintenance mode</label>
+                        </div>
+                        <p class="settings-help-text">When enabled, visitors will see a maintenance page</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end space-x-4 pt-6 border-t border-border">
+            <button type="button" class="settings-button-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Cancel
+            </button>
+            <button type="submit" class="settings-button">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Save Settings
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

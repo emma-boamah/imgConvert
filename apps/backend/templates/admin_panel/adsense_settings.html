@@ -1,0 +1,230 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}AdSense Settings{% endblock %}
+{% block page_title %}AdSense Configuration{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Success Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <!-- Updated message styling to use semantic design tokens -->
+        <div class="adsense-alert adsense-alert-success">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-accent" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">{{ message }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Enhanced AdSense Configuration with modern card styling -->
+    <div class="adsense-card">
+        <div class="adsense-section">
+            <h3 class="adsense-section-title font-geist">Basic Configuration</h3>
+            <p class="text-muted-foreground mb-6">Configure your Google AdSense settings for monetization</p>
+        </div>
+        
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+            
+            <!-- Improved form layout with better spacing and styling -->
+            <div class="adsense-section">
+                <h4 class="text-base font-semibold text-foreground mb-4">Account Settings</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="adsense-form-group">
+                        <label class="adsense-label">Publisher ID</label>
+                        <input type="text" name="{{ form.publisher_id.name }}" value="{{ form.publisher_id.value|default:'' }}" class="adsense-input" placeholder="ca-pub-xxxxxxxxxx">
+                        <p class="adsense-help-text">Your AdSense publisher ID (ca-pub-xxxxxxxxxx)</p>
+                        {% if form.publisher_id.errors %}
+                            <div class="adsense-alert adsense-alert-error mt-2">
+                                <p class="text-sm">{{ form.publisher_id.errors.0 }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="adsense-form-group">
+                        <label class="adsense-label">Default Ad Unit ID</label>
+                        <input type="text" name="{{ form.ad_unit_id.name }}" value="{{ form.ad_unit_id.value|default:'' }}" class="adsense-input" placeholder="1234567890">
+                        <p class="adsense-help-text">Default ad unit ID for display ads</p>
+                        {% if form.ad_unit_id.errors %}
+                            <div class="adsense-alert adsense-alert-error mt-2">
+                                <p class="text-sm">{{ form.ad_unit_id.errors.0 }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced auto ads section with better visual hierarchy -->
+            <div class="adsense-section">
+                <h4 class="text-base font-semibold text-foreground mb-4">Ad Placement Options</h4>
+                <div class="bg-muted rounded-lg p-6">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex items-center h-5">
+                            <input type="checkbox" name="{{ form.auto_ads_enabled.name }}" {% if form.auto_ads_enabled.value %}checked{% endif %} class="w-4 h-4 text-primary bg-input border-border rounded focus:ring-ring focus:ring-2">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-sm font-medium text-foreground">Enable Auto Ads</label>
+                            <p class="text-sm text-muted-foreground mt-1">Let Google automatically place ads on your site for optimal performance</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced ads.txt section with better styling -->
+            <div class="adsense-section">
+                <h4 class="text-base font-semibold text-foreground mb-4">Ads.txt Configuration</h4>
+                <div class="adsense-form-group">
+                    <label class="adsense-label">Ads.txt Content</label>
+                    <textarea name="{{ form.ads_txt_content.name }}" class="adsense-textarea" placeholder="google.com, pub-xxxxxxxxxx, DIRECT, f08c47fec0942fa0">{{ form.ads_txt_content.value|default:'' }}</textarea>
+                    <p class="adsense-help-text">{{ form.ads_txt_content.help_text|default:"Add your ads.txt entries to authorize ad networks to sell your inventory" }}</p>
+                    {% if form.ads_txt_content.errors %}
+                        <div class="adsense-alert adsense-alert-error mt-2">
+                            <p class="text-sm">{{ form.ads_txt_content.errors.0 }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Enhanced action buttons with semantic styling -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-border">
+                <button type="button" class="adsense-button-secondary">
+                    Reset to Defaults
+                </button>
+                <button type="submit" class="adsense-button">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Save AdSense Settings
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Enhanced status section with improved visual indicators -->
+    <div class="adsense-card">
+        <div class="adsense-section">
+            <h3 class="adsense-section-title font-geist">Configuration Status</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center p-6 bg-muted rounded-lg">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center {% if config.publisher_id %}bg-accent text-accent-foreground{% else %}bg-secondary text-secondary-foreground{% endif %}">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-base font-semibold text-foreground mb-2">Publisher ID</h4>
+                <p class="text-sm text-muted-foreground">{% if config.publisher_id %}Configured{% else %}Not Set{% endif %}</p>
+                {% if config.publisher_id %}
+                    <div class="mt-2 px-3 py-1 bg-accent/20 text-accent rounded-full text-xs font-medium">Active</div>
+                {% endif %}
+            </div>
+            
+            <div class="text-center p-6 bg-muted rounded-lg">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center {% if config.auto_ads_enabled %}bg-primary text-primary-foreground{% else %}bg-secondary text-secondary-foreground{% endif %}">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-base font-semibold text-foreground mb-2">Auto Ads</h4>
+                <p class="text-sm text-muted-foreground">{% if config.auto_ads_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+                {% if config.auto_ads_enabled %}
+                    <div class="mt-2 px-3 py-1 bg-primary/20 text-primary rounded-full text-xs font-medium">Running</div>
+                {% endif %}
+            </div>
+            
+            <div class="text-center p-6 bg-muted rounded-lg">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center {% if config.ads_txt_content %}bg-chart-2 text-white{% else %}bg-secondary text-secondary-foreground{% endif %}">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-base font-semibold text-foreground mb-2">Ads.txt</h4>
+                <p class="text-sm text-muted-foreground">{% if config.ads_txt_content %}Configured{% else %}Not Set{% endif %}</p>
+                {% if config.ads_txt_content %}
+                    <div class="mt-2 px-3 py-1 bg-chart-2/20 text-chart-2 rounded-full text-xs font-medium">Valid</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced guidelines section with modern styling -->
+    <div class="adsense-card bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
+        <div class="adsense-section">
+            <h3 class="adsense-section-title font-geist text-primary">AdSense Best Practices & Guidelines</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-semibold text-foreground mb-2">Content Quality</h4>
+                        <ul class="text-sm text-muted-foreground space-y-2">
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Create original, high-quality content that provides value</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Ensure content follows Google's content policies</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Update content regularly to maintain freshness</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Focus on user experience and engagement</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-accent text-accent-foreground rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-semibold text-foreground mb-2">Ad Placement</h4>
+                        <ul class="text-sm text-muted-foreground space-y-2">
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Avoid excessive ads above the fold</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Ensure ads don't interfere with site navigation</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Use responsive ad units for better performance</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="text-accent mt-1">•</span>
+                                <span>Monitor ad performance and optimize regularly</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

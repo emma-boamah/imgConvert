@@ -1,7 +1,34 @@
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 import uuid
+
+# --- SiteSettings model for site-wide configuration ---
+class SiteSettings(models.Model):
+    key = models.CharField(max_length=100, unique=True)
+    value = models.TextField(blank=True)
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'site_settings'
+        verbose_name = 'Site Setting'
+        verbose_name_plural = 'Site Settings'
+
+    @classmethod
+    def get_setting(cls, key, default=None):
+        obj = cls.objects.filter(key=key).first()
+        return obj.value if obj else default
+
+    @classmethod
+    def set_setting(cls, key, value, user=None, description=None):
+        obj, created = cls.objects.get_or_create(key=key, defaults={'value': value, 'updated_by': user})
+        if not created:
+            obj.value = value
+            obj.updated_by = user
+            obj.save()
+        return obj
 
 class VisitorSession(models.Model):
     session_id = models.UUIDField(default=uuid.uuid4, unique=True)

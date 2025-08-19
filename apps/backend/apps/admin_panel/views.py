@@ -5,7 +5,7 @@ from django.http import JsonResponse, HttpResponse
 from django.db.models import Count, Q
 from django.utils import timezone
 from datetime import timedelta
-from .models import VisitorSession, PageView, ConversionEvent, AdminActivity
+from .models import VisitorSession, PageView, ConversionEvent, AdminActivity, AdSenseSettings, SiteSettings
 import json
 from .forms import BlogArticleForm, AdSenseSettingsForm, SiteSettingsForm
 from ..converter.content_models import BlogArticle
