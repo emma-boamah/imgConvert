@@ -4,6 +4,33 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 import uuid
 
+# --- TipOfTheDay model for fun facts/tips ---
+class TipOfTheDay(models.Model):
+    text = models.TextField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'tip_of_the_day'
+        verbose_name = 'Tip of the Day'
+        verbose_name_plural = 'Tips of the Day'
+
+    def __str__(self):
+        return self.text[:60] + ('...' if len(self.text) > 60 else '')
+
+    @classmethod
+    def get_tip(cls):
+        # Get today's tip (random active tip)
+        tips = cls.objects.filter(is_active=True)
+        if not tips.exists():
+            return "Did you know? You can convert images to WebP for smaller file sizes!"
+        # Optionally rotate daily by date
+        import datetime
+        today = datetime.date.today().toordinal()
+        tip = tips[today % tips.count()]
+        return tip.text
+
 # --- SiteSettings model for site-wide configuration ---
 class SiteSettings(models.Model):
     key = models.CharField(max_length=100, unique=True)

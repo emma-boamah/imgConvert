@@ -4,6 +4,7 @@
 {% block title %}ImgConvert Blog — Visual Tutorials on Image Conversion{% endblock %}
 
 {% block content %}
+
 <!-- Enhanced hero section with visual elements for image lovers -->
 <section class="blog-hero">
   <div class="blog-hero-content">
@@ -13,6 +14,17 @@
       interactive examples, and expert techniques that make complex concepts crystal clear.
     </p>
     
+    <!-- Tip of the Day Widget -->
+    <div class="tip-of-the-day-card" style="margin: 2rem 0; padding: 1.5rem; background: #f8fafc; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+      <div class="flex items-center mb-2">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="mr-3 text-primary">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span class="font-bold text-lg text-primary">Tip of the Day</span>
+      </div>
+      <div class="text-base text-foreground font-manrope">{{ tip_of_the_day }}</div>
+    </div>
+
     <!-- Interactive preview showcase -->
     <div class="compression-demo">
       <div class="demo-controls">

@@ -1,20 +1,59 @@
-from django.shortcuts import render, redirect
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponse
 from django.db.models import Count, Q
 from django.utils import timezone
 from datetime import timedelta
-from .models import VisitorSession, PageView, ConversionEvent, AdminActivity, AdSenseSettings, SiteSettings
+from .models import VisitorSession, PageView, ConversionEvent, AdminActivity, AdSenseSettings, SiteSettings, TipOfTheDay
 import json
 from .forms import BlogArticleForm, AdSenseSettingsForm, SiteSettingsForm
 from ..converter.content_models import BlogArticle
 from django.contrib import messages
-from django.shortcuts import get_object_or_404
 import os
 from django.conf import settings
 from .analytics_utils import AnalyticsEngine
 import csv
+
+# --- Tip of the Day Widget Management ---
+@staff_member_required
+def tip_of_the_day_list(request):
+    tips = TipOfTheDay.objects.all().order_by('-updated_at')
+    return render(request, 'admin_panel/tip_of_the_day_list.html', {'tips': tips})
+
+@staff_member_required
+def tip_of_the_day_create(request):
+    if request.method == 'POST':
+        text = request.POST.get('text', '').strip()
+        is_active = request.POST.get('is_active', 'on') == 'on'
+        if text:
+            tip = TipOfTheDay.objects.create(text=text, is_active=is_active)
+            messages.success(request, 'Tip created successfully!')
+            return redirect('admin_panel:tip_of_the_day_list')
+        else:
+            messages.error(request, 'Tip text cannot be empty.')
+    return render(request, 'admin_panel/tip_of_the_day_form.html')
+
+@staff_member_required
+def tip_of_the_day_edit(request, tip_id):
+    tip = get_object_or_404(TipOfTheDay, id=tip_id)
+    if request.method == 'POST':
+        tip.text = request.POST.get('text', '').strip()
+        tip.is_active = request.POST.get('is_active', 'on') == 'on'
+        tip.save()
+        messages.success(request, 'Tip updated successfully!')
+        return redirect('admin_panel:tip_of_the_day_list')
+    return render(request, 'admin_panel/tip_of_the_day_form.html', {'tip': tip})
+
+@staff_member_required
+def tip_of_the_day_delete(request, tip_id):
+    tip = get_object_or_404(TipOfTheDay, id=tip_id)
+    if request.method == 'POST':
+        tip.delete()
+        messages.success(request, 'Tip deleted successfully!')
+        return redirect('admin_panel:tip_of_the_day_list')
+    return render(request, 'admin_panel/tip_of_the_day_confirm_delete.html', {'tip': tip})
 
 @staff_member_required
 def admin_dashboard(request):

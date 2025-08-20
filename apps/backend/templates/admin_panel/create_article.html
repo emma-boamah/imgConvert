@@ -1,0 +1,244 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Create Article{% endblock %}
+{% block page_title %}Create New Article{% endblock %}
+
+{% block content %}
+<style>
+    .article-icon {
+        width: 1.25rem !important;
+        height: 1.25rem !important;
+        min-width: 1.25rem !important;
+        min-height: 1.25rem !important;
+        max-width: 1.25rem !important;
+        max-height: 1.25rem !important;
+        vertical-align: middle;
+    }
+    .article-input, .article-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        background: #f9fafb;
+        color: #1f2937;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        outline: none;
+    }
+    .article-input:focus, .article-textarea:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 2px #6366f133;
+        background: #fff;
+    }
+    .article-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .article-help-text {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    .article-form-group {
+        margin-bottom: 1.5rem;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+        color: #fff;
+        padding: 0.75rem 2rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 2px 8px 0 rgb(99 102 241 / 0.10);
+        transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+        transform: translateY(-2px);
+    }
+</style>
+<div class="max-w-6xl mx-auto space-y-8">
+    <!-- Enhanced header section with better typography and layout -->
+    <div class="article-editor">
+        <div class="article-section-title">
+            <svg class="article-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Article Details
+        </div>
+        
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+            
+            <!-- Enhanced title and slug section with better visual hierarchy -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="article-form-group">
+                        <label class="article-label">Article Title</label>
+                        <input type="text" name="title" class="article-input text-xl font-semibold" placeholder="Enter your compelling article title..." value="{{ form.title.value|default:'' }}">
+                        {% if form.title.errors %}
+                            <p class="mt-1 text-sm text-destructive">{{ form.title.errors.0 }}</p>
+                        {% endif %}
+                        <p class="article-help-text">This will be the main headline of your article</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="article-form-group">
+                        <label class="article-label">URL Slug</label>
+                        <input type="text" name="slug" class="article-input" placeholder="article-url-slug" value="{{ form.slug.value|default:'' }}">
+                        {% if form.slug.errors %}
+                            <p class="mt-1 text-sm text-destructive">{{ form.slug.errors.0 }}</p>
+                        {% endif %}
+                        <p class="article-help-text">URL-friendly version of the title</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced summary section with better styling -->
+            <div class="article-form-group">
+                <label class="article-label">Article Summary</label>
+                <textarea name="summary" class="article-textarea" rows="3" placeholder="Write a compelling summary that will entice readers to click and read more...">{{ form.summary.value|default:'' }}</textarea>
+                {% if form.summary.errors %}
+                    <p class="mt-1 text-sm text-destructive">{{ form.summary.errors.0 }}</p>
+                {% endif %}
+                <p class="article-help-text">This summary will appear in article previews and search results</p>
+            </div>
+            
+            <!-- Enhanced content editor with toolbar -->
+            <div class="article-section">
+                <div class="article-section-title">
+                    <svg class="article-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Article Content
+                </div>
+                
+                <div class="article-toolbar">
+                    <button type="button" class="article-toolbar-button" title="Bold">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="article-toolbar-button" title="Italic">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 4l4 16m-4-8h8"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="article-toolbar-button" title="Link">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="article-toolbar-button" title="Image">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <textarea name="content" class="article-content-editor" placeholder="Start writing your article content here. You can use HTML tags for formatting...">{{ form.content.value|default:'' }}</textarea>
+                <p class="article-help-text">Use HTML tags for rich formatting. Images and media can be embedded using standard HTML.</p>
+            </div>
+            
+            <!-- Enhanced SEO and metadata section -->
+            <div class="article-section">
+                <div class="article-section-title">
+                    <svg class="article-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    SEO & Metadata
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="article-form-group">
+                        <label class="article-label">Template Name</label>
+                        <input type="text" name="template_name" class="article-input" placeholder="blog_post" value="{{ form.template_name.value|default:'' }}">
+                        <p class="article-help-text">Django template to use for rendering</p>
+                    </div>
+                    
+                    <div class="article-form-group">
+                        <label class="article-label">Meta Description</label>
+                        <textarea name="meta_description" class="article-textarea" rows="2" placeholder="Write a compelling meta description for search engines...">{{ form.meta_description.value|default:'' }}</textarea>
+                        <p class="article-help-text">SEO description (160 characters max)</p>
+                    </div>
+                </div>
+                
+                <div class="article-form-group">
+                    <label class="article-label">Keywords</label>
+                    <input type="text" name="keywords" class="article-input" placeholder="image compression, optimization, web performance" value="{{ form.keywords.value|default:'' }}">
+                    <p class="article-help-text">Comma-separated keywords for SEO</p>
+                </div>
+            </div>
+            
+            <!-- Enhanced action buttons with better styling and layout -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-border">
+                <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Your article will be saved as a draft until published
+                </div>
+                
+                <div class="flex gap-3">
+                    <a href="{% url 'admin_panel:content_management' %}" class="article-button-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" name="action" value="draft" class="article-button">
+                        Save Draft
+                    </button>
+                    <button type="submit" name="action" value="publish" class="article-button-accent">
+                        Publish Article
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toolbar = document.querySelector('.article-toolbar');
+    const contentEditor = document.querySelector('.article-content-editor');
+    
+    if (toolbar && contentEditor) {
+        toolbar.addEventListener('click', function(e) {
+            const button = e.target.closest('.article-toolbar-button');
+            if (!button) return;
+            
+            e.preventDefault();
+            
+            const title = button.getAttribute('title');
+            const selection = window.getSelection();
+            const selectedText = selection.toString();
+            
+            if (selectedText && contentEditor.contains(selection.anchorNode)) {
+                let replacement = selectedText;
+                
+                switch(title) {
+                    case 'Bold':
+                        replacement = `<strong>${selectedText}</strong>`;
+                        break;
+                    case 'Italic':
+                        replacement = `<em>${selectedText}</em>`;
+                        break;
+                    case 'Link':
+                        const url = prompt('Enter URL:');
+                        if (url) replacement = `<a href="${url}">${selectedText}</a>`;
+                        break;
+                }
+                
+                if (replacement !== selectedText) {
+                    document.execCommand('insertHTML', false, replacement);
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

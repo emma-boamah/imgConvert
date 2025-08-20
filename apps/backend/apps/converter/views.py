@@ -26,7 +26,14 @@ def index(request: HttpRequest):
         {"value": "heif", "label": "HEIF(Apple format)"},
         {"value": "gif", "label": "GIF (animated supported)"},
     ]
-    return render(request, "converter/index.html", {"formats": formats, "heif_supported": HEIF_SUPPORTED})
+    from apps.admin_panel.models import TipOfTheDay
+    tips = list(TipOfTheDay.objects.filter(is_active=True).order_by('-updated_at').values('text'))
+    return render(request, "converter/index.html", {
+        "formats": formats,
+        "heif_supported": HEIF_SUPPORTED,
+        "tips": tips,
+        "tip_of_the_day": tips[0]['text'] if tips else "",
+    })
 
 def convert_image(request: HttpRequest):
     if request.method != "POST":
@@ -234,8 +241,11 @@ BLOG_ARTICLES = [
     },
 ]
 
+from apps.admin_panel.models import TipOfTheDay
+
 def blog_index(request: HttpRequest):
-    return render(request, "blog/index.html", {"articles": BLOG_ARTICLES})
+    tip = TipOfTheDay.get_tip()
+    return render(request, "blog/index.html", {"articles": BLOG_ARTICLES, "tip_of_the_day": tip})
 
 def blog_article(request: HttpRequest, slug: str):
     article = next((a for a in BLOG_ARTICLES if a["slug"] == slug), None)

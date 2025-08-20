@@ -1,0 +1,33 @@
+{% extends 'admin/base.html' %}
+{% block title %}Manage Tips of the Day{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">Tip of the Day Widget</h1>
+    <a href="{% url 'admin_panel:tip_of_the_day_create' %}" class="btn-primary mb-4">Add New Tip</a>
+    <table class="w-full table-auto border">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="px-4 py-2">Text</th>
+                <th class="px-4 py-2">Active</th>
+                <th class="px-4 py-2">Created</th>
+                <th class="px-4 py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tip in tips %}
+            <tr class="border-t">
+                <td class="px-4 py-2">{{ tip.text|truncatechars:80 }}</td>
+                <td class="px-4 py-2">{% if tip.is_active %}✅{% else %}❌{% endif %}</td>
+                <td class="px-4 py-2">{{ tip.created_at|date:'Y-m-d H:i' }}</td>
+                <td class="px-4 py-2">
+                    <a href="{% url 'admin_panel:tip_of_the_day_edit' tip.id %}" class="btn-secondary">Edit</a>
+                    <a href="{% url 'admin_panel:tip_of_the_day_delete' tip.id %}" class="btn-danger ml-2">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center py-4">No tips found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

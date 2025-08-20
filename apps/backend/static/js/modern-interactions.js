@@ -358,4 +358,86 @@ document.addEventListener("DOMContentLoaded", () => {
 
     observer.observe(visual)
   })
+
+  // --- Modern Tip Widget Logic ---
+  window.tips = window.tipsFromDjango || [
+    { content: "Did you know? You can convert images to WebP for smaller file sizes!", category: "Image" }
+  ];
+  let currentTipIndex = 0;
+
+  function renderTipIndicators() {
+    const indicatorsContainer = document.querySelector('.tip-of-the-day-card .flex.gap-1');
+    if (!indicatorsContainer) return;
+    indicatorsContainer.innerHTML = '';
+    window.tips.forEach((_, idx) => {
+      const dot = document.createElement('span');
+      dot.className = 'tip-indicator' + (idx === currentTipIndex ? ' tip-indicator-active' : '');
+      indicatorsContainer.appendChild(dot);
+    });
+  }
+
+  function updateTip() {
+    const tipContent = document.getElementById('tipContent');
+    const tipCategory = document.querySelector('.tip-category');
+    if (!tipContent || !tipCategory) return;
+    // Fade out
+    tipContent.style.transition = 'opacity 0.4s cubic-bezier(.4,2,.3,1)';
+    tipContent.style.opacity = '0';
+    setTimeout(() => {
+      tipContent.textContent = window.tips[currentTipIndex].content;
+      tipCategory.textContent = window.tips[currentTipIndex].category || "Image";
+      renderTipIndicators();
+      // Fade in
+      tipContent.classList.remove('tip-slide-in');
+      tipContent.style.opacity = '1';
+      setTimeout(() => tipContent.classList.add('tip-slide-in'), 50);
+    }, 350);
+  }
+
+  window.nextTip = function() {
+    currentTipIndex = (currentTipIndex + 1) % window.tips.length;
+    updateTip();
+  };
+  window.previousTip = function() {
+    currentTipIndex = (currentTipIndex - 1 + window.tips.length) % window.tips.length;
+    updateTip();
+  };
+  window.shareTip = function() {
+    const tip = window.tips[currentTipIndex].content;
+    if (navigator.share) {
+      navigator.share({ title: "Image Tip", text: tip, url: window.location.href });
+    } else {
+      navigator.clipboard.writeText(tip);
+      showNotification("Tip copied to clipboard!");
+    }
+  };
+  window.saveTip = function() {
+    const tip = window.tips[currentTipIndex];
+    let saved = JSON.parse(localStorage.getItem("savedTips") || "[]");
+    if (!saved.some(t => t.content === tip.content)) {
+      saved.push(tip);
+      localStorage.setItem("savedTips", JSON.stringify(saved));
+      showNotification("Tip saved!");
+    } else {
+      showNotification("Tip already saved!");
+    }
+  };
+  window.showMoreTips = function() {
+    window.open("/blog/", "_blank");
+  };
+
+  function showNotification(msg) {
+    const n = document.createElement("div");
+    n.className = "fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg z-50";
+    n.textContent = msg;
+    document.body.appendChild(n);
+    setTimeout(() => { n.style.opacity = "0"; setTimeout(() => n.remove(), 300); }, 2000);
+  }
+
+  // Auto-advance tips every 10 seconds
+  setInterval(window.nextTip, 10000);
+
+  // Initial render
+  updateTip();
+  renderTipIndicators();
 })

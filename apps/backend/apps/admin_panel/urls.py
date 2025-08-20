@@ -15,4 +15,10 @@ urlpatterns = [
     path('settings/', views.site_settings, name='site_settings'),
     path('realtime/', views.real_time_dashboard, name='realtime_dashboard'),
     path('export/', views.export_analytics, name='export_analytics'),
+
+    # Tip of the Day widget management
+    path('tips/', views.tip_of_the_day_list, name='tip_of_the_day_list'),
+    path('tips/create/', views.tip_of_the_day_create, name='tip_of_the_day_create'),
+    path('tips/edit/<int:tip_id>/', views.tip_of_the_day_edit, name='tip_of_the_day_edit'),
+    path('tips/delete/<int:tip_id>/', views.tip_of_the_day_delete, name='tip_of_the_day_delete'),
 ]

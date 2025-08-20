@@ -3,6 +3,7 @@
 {% block title %}Image Converter — ImgConvert{% endblock %}
 
 {% block content %}
+
 <!-- Modern Hero Section -->
 <section class="hero-modern">
   <div class="hero-bg"></div>
@@ -29,7 +30,95 @@
       <a href="#gallery" class="btn-secondary-modern">View Examples</a>
     </div>
   </div>
-  
+
+  <!-- Enhanced Tip of the Day Widget with modern 2025 design for image lovers -->
+
+    <!-- Modern Tip of the Day Widget -->
+    <div id="tipWidget" class="tip-of-the-day-card modern-tip-widget">
+      <div class="flex items-center mb-2">
+        <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="mr-3 text-primary">
+          <circle cx="12" cy="12" r="10" stroke-width="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01" />
+        </svg>
+        <span class="font-bold text-xl text-primary">Tip of the Day</span>
+        <span class="tip-category ml-4 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Image</span>
+        <button onclick="shareTip()" class="ml-auto tip-action-btn" title="Share Tip">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M4 12v-2a8 8 0 018-8h0a8 8 0 018 8v2" />
+            <path d="M16 12v4a4 4 0 01-8 0v-4" />
+          </svg>
+        </button>
+        <button onclick="saveTip()" class="ml-2 tip-action-btn" title="Save Tip">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      </div>
+      <div id="tipContent" class="text-lg text-foreground font-manrope tip-slide-in"></div>
+      <div class="flex items-center mt-4">
+        <button onclick="previousTip()" class="tip-nav-btn" title="Previous Tip">⟨</button>
+        <div class="flex gap-1 mx-2">
+          <!-- Indicators will be rendered by JS -->
+        </div>
+        <button onclick="nextTip()" class="tip-nav-btn" title="Next Tip">⟩</button>
+        <button onclick="showMoreTips()" class="ml-auto tip-action-btn" title="More Tips">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+            <circle cx="5" cy="12" r="2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <style>
+      .modern-tip-widget {
+        background: linear-gradient(135deg, #f8fafc 60%, #e0f7fa 100%);
+        border-radius: 1.25rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        padding: 2rem;
+        margin: 2rem 0;
+        position: relative;
+        overflow: hidden;
+        transition: box-shadow 0.3s;
+      }
+      .modern-tip-widget:hover {
+        box-shadow: 0 8px 32px rgba(99,102,241,0.12);
+      }
+      .tip-slide-in {
+        animation: tipSlideIn 0.5s cubic-bezier(.4,2,.3,1) both;
+      }
+      @keyframes tipSlideIn {
+        from { opacity: 0; transform: translateY(20px);}
+        to { opacity: 1; transform: translateY(0);}
+      }
+      .tip-nav-btn, .tip-action-btn {
+        background: #fff;
+        border: none;
+        border-radius: 50%;
+        padding: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .tip-nav-btn:hover, .tip-action-btn:hover {
+        background: #e0f2fe;
+      }
+      .tip-indicator {
+        width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; display: inline-block;
+        transition: background 0.2s;
+      }
+      .tip-indicator-active { background: #6366f1; }
+    </style>
+<!-- Pass tips from Django to JS -->
+<script>
+  window.tipsFromDjango = [
+    {% for tip in tips %}
+      { content: "{{ tip.text|escapejs }}", category: "Image" }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+</script>
+
   <!-- Floating Elements -->
   <div class="floating-elements">
     <div class="floating-card" style="--delay: 0s">
@@ -57,7 +146,7 @@
     
     <div class="image-grid">
       <div class="image-card" onclick="openLightbox(0)">
-        <img src="/placeholder.svg?height=300&width=400" alt="JPEG Example" />
+        <img src="https://images.unsplash.com/photo-1682590564399-95f0109652fe?w=800&q=80" alt="JPEG Example" />
         <div class="image-overlay">
           <div class="image-meta">
             <span class="format-badge jpeg">JPEG</span>
@@ -71,9 +160,8 @@
           </button>
         </div>
       </div>
-      
       <div class="image-card" onclick="openLightbox(1)">
-        <img src="/placeholder.svg?height=300&width=400" alt="PNG Example" />
+        <img src="https://images.pexels.com/photos/32734920/pexels-photo-32734920.jpeg?w=800&q=80" alt="PNG Example" />
         <div class="image-overlay">
           <div class="image-meta">
             <span class="format-badge png">PNG</span>
@@ -87,9 +175,8 @@
           </button>
         </div>
       </div>
-      
       <div class="image-card" onclick="openLightbox(2)">
-        <img src="/placeholder.svg?height=300&width=400" alt="WEBP Example" />
+        <img src="https://www.gstatic.com/webp/gallery/1.webp" alt="WEBP Example" />
         <div class="image-overlay">
           <div class="image-meta">
             <span class="format-badge webp">WEBP</span>
@@ -103,9 +190,8 @@
           </button>
         </div>
       </div>
-      
       <div class="image-card" onclick="openLightbox(3)">
-        <img src="/placeholder.svg?height=300&width=400" alt="AVIF Example" />
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png" alt="AVIF Example" />
         <div class="image-overlay">
           <div class="image-meta">
             <span class="format-badge avif">AVIF</span>
