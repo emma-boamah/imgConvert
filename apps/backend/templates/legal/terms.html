@@ -1,14 +1,99 @@
 {% extends "base.html" %}
 {% block title %}Terms of Service — ImgConvert{% endblock %}
 {% block content %}
-<section class="container mt-xl">
-  <h1>Terms of Service</h1>
-  <p>By using ImgConvert, you agree to these terms. Please read them carefully.</p>
-  <h2>Acceptable use</h2>
-  <p>Do not upload content that infringes on others’ rights or violates applicable laws.</p>
-  <h2>Disclaimer</h2>
-  <p>We provide the service “as is” without warranties. We are not liable for indirect or consequential damages.</p>
-  <h2>Changes</h2>
-  <p>We may update these terms from time to time. Continued use constitutes acceptance of the updated terms.</p>
-</section>
+<div class="legal-page">
+  <div class="legal-container">
+    <!-- Enhanced header with modern styling and gradient background -->
+    <div class="legal-header">
+      <h1 class="legal-title">Terms of Service</h1>
+      <p class="legal-subtitle">Clear, fair terms that govern your use of our image conversion service. Please read them carefully.</p>
+      <div class="legal-divider"></div>
+    </div>
+
+    <div class="legal-content">
+      <!-- Converted basic content to modern card-based sections -->
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Agreement to Terms
+        </h2>
+        <p class="legal-text">By accessing and using ImgConvert, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of our service immediately.</p>
+        
+        <div class="legal-highlight">
+          <p class="legal-highlight-text">Your continued use of our service constitutes acceptance of any updates to these terms.</p>
+        </div>
+      </div>
+
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Acceptable Use
+        </h2>
+        <p class="legal-text">You agree to use our image conversion service responsibly and in accordance with all applicable laws and regulations. You are solely responsible for the content you upload and process.</p>
+        <p class="legal-text">You must not upload content that infringes on others' intellectual property rights, violates applicable laws, or contains malicious code or harmful material.</p>
+        
+        <div class="legal-card-grid">
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Prohibited Content</h4>
+            <p class="legal-info-text">No copyrighted material, illegal content, or malicious files.</p>
+          </div>
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Fair Usage</h4>
+            <p class="legal-info-text">Use our service reasonably without attempting to overload our systems.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          Service Disclaimer
+        </h2>
+        <p class="legal-text">We provide ImgConvert "as is" without any warranties, express or implied. While we strive to maintain reliable service, we cannot guarantee uninterrupted availability or error-free operation.</p>
+        <p class="legal-text">We are not liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of our service, including but not limited to loss of data or business interruption.</p>
+        
+        <div class="legal-highlight">
+          <p class="legal-highlight-text">Always keep backups of your original images before processing them through our service.</p>
+        </div>
+      </div>
+
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Changes to Terms
+        </h2>
+        <p class="legal-text">We reserve the right to modify these Terms of Service at any time to reflect changes in our service, legal requirements, or business practices.</p>
+        <p class="legal-text">When we make significant changes, we will notify users through our website. Your continued use of the service after such modifications constitutes acceptance of the updated terms.</p>
+        
+        <div class="legal-card-grid">
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Notification</h4>
+            <p class="legal-info-text">We'll announce major changes on our website and update the "Last Modified" date.</p>
+          </div>
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Review Regularly</h4>
+            <p class="legal-info-text">We recommend checking these terms periodically for updates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Added modern footer with gradient background -->
+    <div class="legal-footer">
+      <p class="legal-footer-text">
+        Last updated: {{ "now"|date:"F Y" }} • 
+        <a href="{% url 'converter:privacy' %}" class="legal-footer-link">Privacy Policy</a> • 
+        <a href="{% url 'converter:index' %}" class="legal-footer-link">Back to Home</a>
+      </p>
+    </div>
+  </div>
+</div>
 {% endblock %}

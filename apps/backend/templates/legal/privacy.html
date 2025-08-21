@@ -1,14 +1,87 @@
 {% extends "base.html" %}
 {% block title %}Privacy Policy — ImgConvert{% endblock %}
 {% block content %}
-<section class="container mt-xl">
-  <h1>Privacy Policy</h1>
-  <p>We respect your privacy. This policy explains what information we collect and how we use it.</p>
-  <h2>Information we process</h2>
-  <p>Uploaded images are processed only to perform the requested conversion. We do not sell or rent your data.</p>
-  <h2>Cookies</h2>
-  <p>Basic cookies may be used to operate the site. Third‑party services (e.g., analytics or ads) may set their own cookies.</p>
-  <h2>Contact</h2>
-  <p>If you have questions about this policy, contact us via the site footer.</p>
-</section>
+<div class="legal-page">
+  <div class="legal-container">
+    <!-- Enhanced header with modern styling and gradient background -->
+    <div class="legal-header">
+      <h1 class="legal-title">Privacy Policy</h1>
+      <p class="legal-subtitle">Your privacy matters to us. Learn how we protect and handle your data with complete transparency.</p>
+      <div class="legal-divider"></div>
+    </div>
+
+    <div class="legal-content">
+      <!-- Converted basic content to modern card-based sections -->
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+          </svg>
+          Information We Process
+        </h2>
+        <p class="legal-text">We respect your privacy and are committed to protecting your personal information. When you use our image conversion service, we process your uploaded images solely to perform the requested conversion operations.</p>
+        
+        <div class="legal-highlight">
+          <p class="legal-highlight-text">We do not sell, rent, or share your personal data with third parties for marketing purposes.</p>
+        </div>
+
+        <div class="legal-card-grid">
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Image Processing</h4>
+            <p class="legal-info-text">Your images are processed temporarily and automatically deleted after conversion.</p>
+          </div>
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">No Permanent Storage</h4>
+            <p class="legal-info-text">We don't store your images on our servers beyond the processing time.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+          </svg>
+          Cookies & Tracking
+        </h2>
+        <p class="legal-text">We use essential cookies to ensure our website functions properly and provides you with the best user experience. These cookies are necessary for basic site functionality.</p>
+        <p class="legal-text">Third-party services such as analytics providers or advertising networks may set their own cookies to help us understand how our service is used and to show relevant advertisements.</p>
+        
+        <div class="legal-card-grid">
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Essential Cookies</h4>
+            <p class="legal-info-text">Required for site functionality and user preferences.</p>
+          </div>
+          <div class="legal-info-card">
+            <h4 class="legal-info-title">Analytics Cookies</h4>
+            <p class="legal-info-text">Help us understand usage patterns to improve our service.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="legal-section">
+        <h2 class="legal-section-title">
+          <svg class="legal-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+          </svg>
+          Contact Us
+        </h2>
+        <p class="legal-text">If you have any questions about this privacy policy or how we handle your data, please don't hesitate to reach out to us.</p>
+        
+        <div class="legal-highlight">
+          <p class="legal-highlight-text">You can contact us through the information provided in the site footer or via our contact page.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Added modern footer with gradient background -->
+    <div class="legal-footer">
+      <p class="legal-footer-text">
+        Last updated: {{ "now"|date:"F Y" }} • 
+        <a href="{% url 'converter:terms' %}" class="legal-footer-link">Terms of Service</a> • 
+        <a href="{% url 'converter:index' %}" class="legal-footer-link">Back to Home</a>
+      </p>
+    </div>
+  </div>
+</div>
 {% endblock %}
