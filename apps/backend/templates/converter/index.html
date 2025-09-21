@@ -242,7 +242,7 @@
               Supports: JPG, PNG, WEBP, HEIF, GIF, SVG, PDF
             </div>
           </div>
-          <input id="file-input" type="file" name="image" accept="image/*, .heif, .heic" class="sr-only" />
+          <input id="file-input" type="file" name="images" accept="image/*, .heif, .heic" class="sr-only" multiple />
         </div>
 
         <div class="preview-grid">
@@ -257,10 +257,11 @@
                 </button>
               </div>
             </div>
-            <div class="preview-container">
-              <img id="input-preview" class="preview-image" alt="Preview of the uploaded image" />
+            <div class="preview-container" id="input-preview">
+              <!-- Images will be inserted here by JavaScript-->
+              <img class="preview-image" alt="Preview of the uploaded image" style="display: none;" />
             </div>
-            <div id="input-meta" class="preview-meta"></div>
+            <div id="input-meta" class="preview-meta">No file selected</div>
           </div>
 
           <div class="preview-panel">
@@ -274,8 +275,8 @@
                 </button>
               </div>
             </div>
-            <div class="preview-container preview-loading">
-              <img id="output-preview" class="preview-image" alt="Preview of the converted image" />
+            <div class="preview-container preview-loading" id="converted-preview">
+              <!--- Converted images will be inserted here by JavaScript-->
             </div>
             <div id="output-meta" class="preview-meta">Configure options and convert to preview</div>
           </div>
@@ -289,6 +290,22 @@
                 <option value="{{ f.value }}">{{ f.label }}</option>
               {% endfor %}
             </select>
+          </div>
+
+          <!-- Download Bar -->
+          <div id="download-bar" style="display: none;" class="download-actions">
+            <button id="download-zip-btn" class="btn-primary-modern">
+                <span>Download All as ZIP</span>
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+            <button id="clear-converted-btn" class="btn-secondary-modern">
+                <span>Clear All</span>
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+            </button>
           </div>
 
           <div class="control-group" id="quality-field">
@@ -322,7 +339,7 @@
 
         <div class="action-bar">
           <button type="submit" class="btn-primary-modern" id="convert-btn" disabled>
-            <span>Convert & Download</span>
+            <span id="convert-btn-label">Convert & Download</span>
             <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
             </svg>

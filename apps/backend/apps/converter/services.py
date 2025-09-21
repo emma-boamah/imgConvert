@@ -166,7 +166,10 @@ def convert_standard_image(
             img = optimize_color_mode(img, fmt)
     
     # Prepare save parameters
-    save_kwargs = {}
+    save_kwargs = {
+        'quality':  quality or 85,
+        'method': 6,  # For WEBP and better compression
+    }
     if fmt in {"JPEG", "WEBP", "AVIF", "HEIF"} and quality:
         save_kwargs["quality"] = max(1, min(100, quality))
     if fmt == "PNG":

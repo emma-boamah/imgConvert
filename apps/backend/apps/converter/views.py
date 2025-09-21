@@ -4,10 +4,18 @@ try:
 except ImportError:
     pass  # HEIF support not available
 import img2pdf
+import zipfile
+import zipstream
+import base64
 from PIL import Image, ImageOps, UnidentifiedImageError, features
 from io import BytesIO
+from django.http import JsonResponse
+from slugify import slugify
+from tempfile import TemporaryFile
+from django.http import FileResponse
+from .models import ConversionLog
 from django.conf import settings
-from django.http import HttpResponse, HttpRequest
+from django.http import HttpResponse, HttpRequest, StreamingHttpResponse
 from django.shortcuts import render
 from django.utils.text import slugify
 from .services import convert_image_bytes, HEIF_SUPPORTED, FORMAT_MAP
@@ -34,19 +42,130 @@ def index(request: HttpRequest):
         "tips": tips,
         "tip_of_the_day": tips[0]['text'] if tips else "",
     })
+    
+
+def download_zip_tempfile(request):
+    i = 0
+    converted_images = []
+    total_size = 0
+    while True:
+        data = request.session.get(f'converted_image_{i}')
+        if not data:
+            break
+
+        ext = request.session.get(f'converted_image_{i}_ext')
+        name = request.session.get(f'converted_image_{i}_name', f'image_{i}')
+        total_size += len(base64.b64decode(data))
+
+        converted_images.append({
+            'data': data,
+            'ext': ext,
+            'name': name,
+            'index': i
+        })
+        i += 1
+
+    if not converted_images:
+        return HttpResponse("No images to download", status=404)
+
+    tmp = TemporaryFile()
+    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+        for img in converted_images:
+            binary_data = base64.b64decode(img['data'])
+            base_name = slugify(img['name'].rsplit(".", 1)[0]) or f"converted-image-{img['index']}"
+            filename = f"{base_name}.{img['ext']}"
+            zip_file.writestr(filename, binary_data)
+
+    tmp.seek(0)
+
+    # Log conversion
+    ip, agent = get_client_info(request)
+    ConversionLog.objects.create(
+        user=request.user if request.user.is_authenticated else None,
+        session_id=request.session.session_key or "",
+        num_files=len(converted_images),
+        total_size=total_size,
+        ip_address=ip,
+        user_agent=agent,
+    )
+
+    return FileResponse(tmp, content_type='application/zip', as_attachment=True, filename="converted-images.zip")
+
+def download_zip_stream(request):
+    i = 0
+    converted_images = []
+    total_size = 0
+    while True:
+        data = request.session.get(f'converted_image_{i}')
+        if not data:
+            break
+
+        ext = request.session.get(f'converted_image_{i}_ext')
+        name = request.session.get(f'converted_image_{i}_name', f'image_{i}')
+        binary_data = base64.b64decode(data)
+        total_size += len(binary_data)
+
+        converted_images.append({
+            'data': binary_data,  # store decoded directly for streaming
+            'ext': ext,
+            'name': name,
+            'index': i
+        })
+        i += 1
+
+    if not converted_images:
+        return HttpResponse("No images to download", status=404)
+
+    z = zipstream.ZipFile(mode='w', compression=zipstream.ZIP_DEFLATED)
+    for img in converted_images:
+        base_name = slugify(img['name'].rsplit(".", 1)[0]) or f"converted-image-{img['index']}"
+        filename = f"{base_name}.{img['ext']}"
+        z.writestr(filename, img['data'])
+
+    # Log conversion
+    ConversionLog.objects.create(
+        user=request.user if request.user.is_authenticated else None,
+        session_id=request.session.session_key or "",
+        num_files=len(converted_images),
+        total_size=total_size,
+    )
+
+    response = StreamingHttpResponse(z, content_type='application/zip')
+    response['Content-Disposition'] = 'attachment; filename="converted-images.zip"'
+    return response
+
+# Utility to extract client info
+def get_client_info(request: HttpRequest):
+    ip = request.META.get("HTTP_X_FORWARDED_FOR")
+    if ip:
+        ip = ip.split(",")[0].strip()
+    else:
+        ip = request.META.get("REMOTE_ADDR", "")
+
+    user_agent = request.META.get("HTTP_USER_AGENT", "")
+    return ip, user_agent
+
 
 def convert_image(request: HttpRequest):
     if request.method != "POST":
         return HttpResponse("Method not allowed", status=405)
 
-    file = request.FILES.get("image")
-    if not file:
-        return HttpResponse("No image uploaded.", status=400)
-    
-    # Check if the file is an image
+    images = request.FILES.getlist("images")
+    if not images:
+        return HttpResponse("No images uploaded.", status=400)
+    if len(images) > 10:
+        return HttpResponse("You can convert up to 10 images at a time.", status=400)
+
     out_format_key = request.POST.get("format", "webp").lower()
-    
-    # Handle HEIF conversion requests with support check
+    quality = request.POST.get("quality")
+    quality = int(quality) if quality else None
+    width = request.POST.get("width")
+    height = request.POST.get("height")
+    lock_aspect = request.POST.get("lock_aspect") == "on"
+    w = int(width) if width else None
+    h = int(height) if height else None
+
+    # Handle special formats that return a single file response
     if out_format_key == "heif":
         if not HEIF_SUPPORTED:
             return HttpResponse(
@@ -54,35 +173,80 @@ def convert_image(request: HttpRequest):
                 "The required HEIF encoder is not available.",
                 status=415
             )
-        return convert_to_heif(file)
-
-    quality = request.POST.get("quality")
-    quality = int(quality) if quality else None
-    width = request.POST.get("width")
-    height = request.POST.get("height")
-    lock_aspect = request.POST.get("lock_aspect") == "on"
-
-    w = int(width) if width else None
-    h = int(height) if height else None
+        # For HEIF, process only the first image and return it directly
+        return convert_to_heif(images[0])
     
-    # Check if PDF conversion requested
     if out_format_key == "pdf":
-        return convert_to_pdf(file, quality, w, h, lock_aspect)
+        # For PDF, process only the first image and return it directly
+        return convert_to_pdf(images[0], quality, w, h, lock_aspect)
 
-    data, mime, ext, (w2, h2) = convert_image_bytes(
-        file.read(),
-        out_format_key=out_format_key,
-        quality=quality,
-        target_w=w,
-        target_h=h,
-        lock_aspect=lock_aspect,
-    )
+    # For all other formats, process all images and return JSON with previews
+    previews = []
+    import base64
+    for idx, file in enumerate(images):
+        data, mime, ext, (w2, h2) = convert_image_bytes(
+            file.read(),
+            out_format_key=out_format_key,
+            quality=quality,
+            target_w=w,
+            target_h=h,
+            lock_aspect=lock_aspect,
+        )
+        # Store each image in session with unique key
+        session_key = f'converted_image_{idx}'
+        request.session[session_key] = base64.b64encode(data).decode('utf-8')
+        request.session[f'{session_key}_mime'] = mime
+        request.session[f'{session_key}_ext'] = ext
+        request.session[f'{session_key}_size'] = f"{w2}x{h2}"
+        previews.append({
+            "preview_url": f"/preview/?idx={idx}",
+            "mime": mime,
+            "ext": ext,
+            "size": f"{w2}x{h2}"
+        })
+    
+    from django.http import JsonResponse
+    return JsonResponse({"previews": previews})
 
-    base = slugify(file.name.rsplit(".", 1)[0]) or "converted-image"
-    ext = FORMAT_MAP.get(out_format_key, ["", "webp"])[1]  # Get extension from FORMAT_MAP
-    resp = HttpResponse(data, content_type=mime)
-    resp["Content-Disposition"] = f'attachment; filename="{base}.{ext}"'
-    resp["X-Image-Size"] = f"{w2}x{h2}"
+# New endpoint to serve preview image
+def preview_image(request: HttpRequest):
+    import base64
+    idx = request.GET.get('idx', '0')
+    data = request.session.get(f'converted_image_{idx}')
+    mime = request.session.get(f'converted_image_{idx}_mime')
+    ext = request.session.get(f'converted_image_{idx}_ext')
+    if not data or not mime:
+        return HttpResponse("No preview available", status=404)
+    raw = base64.b64decode(data)
+    resp = HttpResponse(raw, content_type=mime)
+    if request.GET.get('download') == '1':
+        filename = f"converted-image-{idx}.{ext or 'img'}"
+        resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return resp
+
+from django.http import JsonResponse
+
+def clear_converted_images(request):
+    """Clear all converted images from session"""
+    keys_to_remove = [key for key in request.session.keys() if key.startswith("converted_image_")]
+
+    for key in keys_to_remove:
+        request.session.pop(key, None)  # safer than del
+
+    return JsonResponse({"status": "success", "cleared": len(keys_to_remove)})
+
+
+# New endpoint to download converted image
+def download_converted_image(request: HttpRequest):
+    import base64
+    data = request.session.get('converted_image')
+    mime = request.session.get('converted_image_mime')
+    ext = request.session.get('converted_image_ext')
+    if not data or not mime or not ext:
+        return HttpResponse("No image to download", status=404)
+    raw = base64.b64decode(data)
+    resp = HttpResponse(raw, content_type=mime)
+    resp["Content-Disposition"] = f'attachment; filename="converted-image.{ext}"'
     return resp
 
 def convert_to_pdf(file, quality, width, height, lock_aspect):

@@ -1,5 +1,272 @@
 // Modern Interactive Features
 document.addEventListener("DOMContentLoaded", () => {
+  console.log("[ImgConvert] modern-interactions.js loaded and running");
+
+  // Enhanced error reporting function
+  function checkRequiredElements() {
+    const requiredElements = {
+      'convert-form': document.getElementById("convert-form"),
+      'converted-preview': document.getElementById("converted-preview"),
+      'output-meta': document.getElementById("output-meta"),
+      'download-bar': document.getElementById("download-bar"),
+      // 'download-converted-btn': document.getElementById("download-converted-btn"),
+      'convert-btn': document.getElementById("convert-btn"),
+      'convert-btn-label': document.getElementById("convert-btn-label"),
+      'file-input': document.getElementById("file-input")
+    };
+    
+    const missingElements = [];
+    for (const [id, element] of Object.entries(requiredElements)) {
+      if (!element) {
+        missingElements.push(id);
+        console.error(`[ImgConvert] Missing required element: #${id}`);
+      }
+    }
+    
+    return missingElements;
+  }
+
+  // Get original and converted preview panels
+  const inputPreviewPanel = document.getElementById('input-preview'); // Changed from 'original-preview'
+  const outputPreviews = document.getElementById('converted-preview');
+  
+  // Array to store object URLs for cleanup
+  let inputPreviewUrls = [];
+  
+  // Multi-file preview logic
+  function handleFilesSelect(files) {
+    // Clear previous object URLs to prevent memory leaks
+    inputPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    inputPreviewUrls = [];
+    
+    // Show uploaded images in the original preview panel
+    if (!inputPreviewPanel) return;
+    inputPreviewPanel.innerHTML = "";
+    // Clear converted images panel to prevent duplication
+    if (outputPreviews) outputPreviews.innerHTML = "";
+    
+    let metaText = [];
+    
+    Array.from(files).forEach((file, idx) => {
+      // Only show metadata before conversion
+      const sizeKB = (file.size / 1024).toFixed(1);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      const sizeText = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+      metaText.push(`${file.name} • ${sizeText} • ${file.type}`);
+      
+      // Create and display image preview
+      if (file.type.startsWith('image/')) {
+        const objectUrl = URL.createObjectURL(file);
+        inputPreviewUrls.push(objectUrl);
+        
+        const img = document.createElement('img');
+        img.src = objectUrl;
+        img.alt = `Preview of ${file.name}`;
+        img.className = "preview-image";
+        img.style.display = "block";
+        img.style.maxWidth = "100%";
+        img.style.maxHeight = "200px";
+        img.style.margin = "5px";
+        
+        inputPreviewPanel.appendChild(img);
+      }
+    });
+
+    const inputMeta = document.getElementById('input-meta');
+    if (inputMeta) {
+      inputMeta.textContent = metaText.join(" | ");
+    }
+
+    // Enable convert button if 1-10 files
+    const convertBtn = document.getElementById('convert-btn');
+    if (convertBtn) {
+      convertBtn.disabled = !(files.length > 0 && files.length <= 10);
+    }
+  }
+  
+  // --- Conversion and Preview Flow ---
+  const convertForm = document.getElementById("convert-form");
+  // Remove single outputPreview, use outputPreviews container for multiple
+  // outputPreviews now refers to converted-preview
+  const outputMeta = document.getElementById("output-meta");
+  const downloadBar = document.getElementById("download-bar");
+  // const downloadBtn = document.getElementById("download-converted-btn");
+  const convertBtn = document.getElementById("convert-btn");
+  const convertBtnLabel = document.getElementById("convert-btn-label");
+  const fileInput = document.getElementById("file-input");
+  let previewUrls = [];
+
+  // Only show error if we're on the converter page (by checking for #converter section)
+  const isConverterPage = document.getElementById("converter") !== null;
+
+  // Check for required elements with better error reporting
+  if (isConverterPage) {
+    const missingElements = checkRequiredElements();
+    
+    if (missingElements.length > 0) {
+      console.error("[ImgConvert] Missing required DOM elements for conversion flow:", missingElements);
+      const errorDetails = missingElements.map(id => `<li>#${id}</li>`).join('');
+      document.body.insertAdjacentHTML('beforeend', 
+        `<div style="color:red;background:#fff3cd;padding:1em;border:1px solid #ffeeba;position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;">
+          <strong>Error: Missing required elements for conversion:</strong>
+          <ul style="text-align:left;display:inline-block;margin:0.5em 0;">${errorDetails}</ul>
+          <p>Please check your template.</p>
+        </div>`
+      );
+      return;
+    }
+  }
+
+  // Handle form submission
+  if (convertForm) {
+    convertForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      // Update UI for conversion in progress
+      if (outputMeta) outputMeta.textContent = "Converting...";
+      if (outputPreviews) outputPreviews.innerHTML = "";
+      if (downloadBar) downloadBar.style.display = "none";
+      if (convertBtnLabel) convertBtnLabel.textContent = "Converting...";
+      if (convertBtn) convertBtn.disabled = true;
+
+      // Get files
+      const files = fileInput.files;
+      
+      // Validate file count
+      if (files.length === 0) {
+        if (outputMeta) outputMeta.textContent = "Please select at least one image to convert.";
+        if (convertBtnLabel) convertBtnLabel.textContent = "Convert & Download";
+        if (convertBtn) convertBtn.disabled = false;
+        return;
+      }
+      
+      if (files.length > 10) {
+        if (outputMeta) outputMeta.textContent = "You can convert up to 10 images at a time.";
+        if (convertBtnLabel) convertBtnLabel.textContent = "Convert & Download";
+        if (convertBtn) convertBtn.disabled = false;
+        return;
+      }
+
+      // Create form data
+      const formData = new FormData(convertForm);
+      
+      // Add each file to the form data
+      for (let i = 0; i < files.length; i++) {
+        formData.append('images', files[i]);
+      }
+
+      // Send conversion request
+      fetch(convertForm.action, {
+        method: "POST",
+        body: formData,
+        headers: { 
+          "X-CSRFToken": formData.get("csrfmiddlewaretoken"),
+          "X-Requested-With": "XMLHttpRequest"
+        }
+      })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`Server returned ${res.status}: ${res.statusText}`);
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (!data || !data.previews || !Array.isArray(data.previews)) {
+          throw new Error("Invalid server response format");
+        }
+        
+        previewUrls = data.previews;
+        
+        // Display converted images
+        if (outputPreviews) {
+          outputPreviews.innerHTML = "";
+          previewUrls.forEach((preview, idx) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = "converted-preview-wrapper";
+            wrapper.style.margin = "10px";
+            wrapper.style.textAlign = "center";
+            
+            const img = document.createElement('img');
+            img.src = preview.preview_url || preview.url;
+            img.className = "preview-image";
+            img.alt = `Preview of converted image ${idx+1}`;
+            img.style.display = "block";
+            img.style.maxWidth = "100%";
+            img.style.maxHeight = "200px";
+            img.style.marginBottom = "10px";
+            
+            const dlBtn = document.createElement('button');
+            dlBtn.className = "btn-primary-modern";
+            dlBtn.textContent = "Download";
+            dlBtn.onclick = function(ev) {
+              ev.preventDefault();
+              
+              // Create a temporary anchor element to trigger download
+              const a = document.createElement('anchor');
+              anchor.href = preview.preview_url || preview.url;
+              anchor.download = converted-image-${idx+1}.${preview.ext || 'jpg'};
+              document.body.appendChild(anchor);
+              anchor.click();
+              document.body.removeChild(anchor);
+            };
+            
+            wrapper.appendChild(img);
+            wrapper.appendChild(dlBtn);
+            outputPreviews.appendChild(wrapper);
+          });
+        }
+        
+        // Update UI
+        if (outputMeta) outputMeta.textContent = `Converted ${previewUrls.length} image(s)`;
+        if (downloadBar) downloadBar.style.display = "block";
+        if (convertBtnLabel) convertBtnLabel.textContent = "Convert & Download";
+        if (convertBtn) convertBtn.disabled = false;
+        
+        console.log("[ImgConvert] Conversion successful:", data);
+      })
+      .catch((err) => {
+        console.error("[ImgConvert] Conversion error:", err);
+        if (outputMeta) outputMeta.textContent = "Conversion failed. Please try again.";
+        if (convertBtnLabel) convertBtnLabel.textContent = "Convert & Download";
+        if (convertBtn) convertBtn.disabled = false;
+      });
+    });
+  }
+  
+  // Reset button restores original state
+  const resetBtn = document.getElementById("reset-btn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function() {
+      // Clean up object URLs
+      inputPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+      inputPreviewUrls = [];
+      
+      // Clear converted preview URLs
+      if (inputPreviewPanel) inputPreviewPanel.innerHTML = "";
+      if (outputPreviews) outputPreviews.innerHTML = "";
+
+      // Reset meta text
+      const inputMeta = document.getElementById('input-meta');
+      if (inputMeta) inputMeta.textContent = "No file selected";
+      if (outputMeta) outputMeta.textContent = "Configure options and convert to preview";
+
+      // Hide download bar and reset buttons
+      if (downloadBar) downloadBar.style.display = "none";
+      if (convertBtnLabel) convertBtnLabel.textContent = "Convert & Download";
+      if (convertBtn) convertBtn.disabled = true;
+      
+      // Reset file input
+      if (fileInput) fileInput.value = "";
+
+      // Reset form values
+      if (document.getElementById("quality")) document.getElementById("quality").value = 80;
+      if (document.getElementById("quality-range")) document.getElementById("quality-range").value = 80;
+      if (document.getElementById("width")) document.getElementById("width").value = "";
+      if (document.getElementById("height")) document.getElementById("height").value = "";
+      if (document.getElementById("lock_aspect")) document.getElementById("lock_aspect").checked = true;
+    });
+  }
+
   // Lightbox functionality
   const lightbox = document.getElementById("lightbox")
   const lightboxImage = document.getElementById("lightbox-image")
@@ -50,36 +317,40 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Enhanced dropzone
-  const dropzone = document.getElementById("dropzone")
-  const fileInput = document.getElementById("file-input")
+  const dropzone = document.getElementById("dropzone");
 
   if (dropzone && fileInput) {
-    dropzone.addEventListener("click", () => fileInput.click())
+    // Make dropzone clickable to open file dialog
+    dropzone.addEventListener("click", () => {
+      fileInput.click();
+    });
 
     dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault()
-      dropzone.classList.add("dragover")
-    })
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
 
     dropzone.addEventListener("dragleave", () => {
-      dropzone.classList.remove("dragover")
-    })
+      dropzone.classList.remove("dragover");
+    });
 
     dropzone.addEventListener("drop", (e) => {
-      e.preventDefault()
-      dropzone.classList.remove("dragover")
-      const files = e.dataTransfer.files
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const files = e.dataTransfer.files;
       if (files.length > 0) {
-        fileInput.files = files
-        handleFileSelect(files[0])
+        fileInput.files = files;
+        handleFilesSelect(files);
+        // Prevent file input click from firing again
+        fileInput.removeEventListener("click", () => fileInput.click());
       }
-    })
+    });
 
     fileInput.addEventListener("change", (e) => {
       if (e.target.files.length > 0) {
-        handleFileSelect(e.target.files[0])
+        handleFilesSelect(e.target.files);
       }
-    })
+    });
   }
 
   // Quality range sync
@@ -140,44 +411,6 @@ document.addEventListener("DOMContentLoaded", () => {
     })
   })
 
-  // File handling function
-  function handleFileSelect(file) {
-    const inputPreview = document.getElementById("input-preview")
-    const inputMeta = document.getElementById("input-meta")
-    const convertBtn = document.getElementById("convert-btn")
-
-    if (inputPreview && inputMeta && convertBtn) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        inputPreview.src = e.target.result
-        inputPreview.style.display = "block"
-
-        // Update metadata
-        const sizeKB = (file.size / 1024).toFixed(1)
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(2)
-        const sizeText = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`
-
-        inputMeta.textContent = `${file.name} • ${sizeText} • ${file.type}`
-
-        // Enable convert button
-        convertBtn.disabled = false
-
-        // Update dimensions if image
-        if (file.type.startsWith("image/")) {
-          const img = new Image()
-          img.onload = function () {
-            if (widthInput && heightInput) {
-              widthInput.placeholder = this.width
-              heightInput.placeholder = this.height
-              aspectRatio = this.width / this.height
-            }
-          }
-          img.src = e.target.result
-        }
-      }
-      reader.readAsDataURL(file)
-    }
-  }
 
   // FAQ accordion enhancement
   document.querySelectorAll(".faq-item").forEach((item) => {
@@ -328,6 +561,91 @@ document.addEventListener("DOMContentLoaded", () => {
 
     observer.observe(bar)
   })
+
+  // Handle download all as ZIP
+document.getElementById('download-zip-btn')?.addEventListener('click', function() {
+    fetch('/download-zip/', {
+        method: 'GET',
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('Network response was not ok.');
+    })
+    .then(blob => {
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = 'converted-images.zip';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    })
+    .catch(error => {
+        console.error('Error downloading ZIP:', error);
+        alert('Error downloading images. Please try again.');
+    });
+});
+
+  // Handle clear all converted images
+  document.getElementById('clear-converted-btn')?.addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear all converted images?')) {
+          fetch('/clear-converted/', {
+              method: 'POST',
+              headers: {
+                  'X-CSRFToken': getCookie('csrftoken'),
+                  'Content-Type': 'application/json',
+              },
+          })
+          .then(response => response.json())
+          .then(data => {
+              if (data.status === 'success') {
+                  // Clear previews from UI
+                  const convertedPreview = document.getElementById('converted-preview');
+                  if (convertedPreview) {
+                      convertedPreview.innerHTML = '';
+                  }
+                  
+                  const outputMeta = document.getElementById('output-meta');
+                  if (outputMeta) {
+                      outputMeta.textContent = 'Configure options and convert to preview';
+                  }
+                  
+                  // Hide download bar
+                  const downloadBar = document.getElementById('download-bar');
+                  if (downloadBar) {
+                      downloadBar.style.display = 'none';
+                  }
+                  
+                  showNotice('All converted images have been cleared.', 'success');
+              }
+          })
+          .catch(error => {
+              console.error('Error clearing images:', error);
+              showNotice('Error clearing images. Please try again.', 'error');
+          });
+      }
+  });
+
+  // Helper function to get CSRF token
+  function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+              const cookie = cookies[i].trim();
+              if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                  cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                  break;
+              }
+          }
+      }
+      return cookieValue;
+  }
 
   // Performance bar animations
   document.querySelectorAll(".performance-visual").forEach((visual) => {

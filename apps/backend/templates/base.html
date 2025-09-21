@@ -1,6 +1,6 @@
 {% load static %}
 {% load adsense_tags %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -53,6 +53,6 @@
     {% endif %}
   </footer>
 
-  <script src="{% static 'js/modern-interactions.js' %}"></script>
+  <script src="{% static 'js/modern-interactions.js' %}" onerror="document.body.insertAdjacentHTML('beforeend', '<div style=\'color:red;background:#fff3cd;padding:1em;border:1px solid #ffeeba;position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;\'>Error: Could not load modern-interactions.js. Please check your static files setup.</div>');"></script>
 </body>
 </html>
